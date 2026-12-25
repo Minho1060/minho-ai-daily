@@ -37,6 +37,8 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      ran: ${{ steps.run_daily.outputs.ran }}
     steps:
       - uses: actions/checkout@v4
 
@@ -98,7 +100,14 @@ jobs:
         with:
           path: site
 
+  deploy:
+    needs: publish
+    if: needs.publish.outputs.ran == 'true' && inputs.dry_run != true
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy Pages
-        if: steps.run_daily.outputs.ran == 'true' && inputs.dry_run != true
         id: deployment
         uses: actions/deploy-pages@v4
