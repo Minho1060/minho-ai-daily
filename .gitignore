@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.env.local
+site.config.local.json
+out/
+data/cache/
+.DS_Store
+*.egg-info/
+.pytest_cache/

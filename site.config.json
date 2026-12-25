@@ -1,0 +1,379 @@
+{
+  "site_title": "Minho AI Daily",
+  "brand_badge": "MINHO AI DAILY",
+  "subtitle": "聚焦 Agent · Eval · RSI · Training · Infra · 人文思考的每日多源 AI 账本",
+  "author_name": "Minho",
+  "author_url": "https://minho1060.github.io/",
+  "author_intro": "每日聚合论文、开源仓库、实验室博客、一线工程讨论与精选公众号，经跨语言实体去重与确定性门禁校验后生成情报账本与 Track 时间线。",
+  "repository": "Minho1060/minho-ai-daily",
+  "repository_url": "https://github.com/Minho1060/minho-ai-daily",
+  "base_url": "https://minho1060.github.io/minho-ai-daily",
+  "feed_url": "https://minho1060.github.io/minho-ai-daily/feed/atom.xml",
+  "links": [
+    { "label": "Homepage", "url": "https://minho1060.github.io/" },
+    { "label": "SkillHub", "url": "https://github.com/Minho1060/SkillHub" },
+    { "label": "GitHub", "url": "https://github.com/Minho1060" }
+  ],
+  "tracks": [
+    {
+      "id": "agent",
+      "name": "Agent & Harness",
+      "short_name": "Agent",
+      "keywords": [
+        "agent", "agents", "agentic", "harness", "mcp", "tool use", "tool-use",
+        "skill", "skills", "plugin", "context engineering", "memory", "coding agent",
+        "claude code", "codex", "openclaw", "computer use", "browser use",
+        "multi-agent", "workflow", "智能体", "工作流"
+      ]
+    },
+    {
+      "id": "eval",
+      "name": "Agent Eval",
+      "short_name": "Eval",
+      "keywords": [
+        "eval", "evals", "evaluation", "benchmark", "benchmarks", "swe-bench",
+        "osworld", "websitebench", "grading", "verifier", "red-teaming", "oversight",
+        "trajectory", "regression", "instability", "leaderboard", "harmless",
+        "评测", "基准", "评估", "回归测试", "验证集", "监督"
+      ]
+    },
+    {
+      "id": "rsi",
+      "name": "RSI",
+      "short_name": "RSI",
+      "keywords": [
+        "rsi", "recursive self-improvement", "self-improvement", "self-improving",
+        "self-evolving", "self-evolution", "meta-learning", "alphaevolve",
+        "prompt optimization", "harness evolution", "feedback loop",
+        "自进化", "自我改进", "递归自改进"
+      ]
+    },
+    {
+      "id": "training",
+      "name": "Training & Post-Training",
+      "short_name": "Training",
+      "keywords": [
+        "post-training", "rlhf", "rlvr", "grpo", "ppo", "dpo", "sft",
+        "reinforcement learning", "reasoning", "distillation", "synthetic data",
+        "pretraining", "pre-training", "fine-tuning", "alignment", "reward model",
+        "强化学习", "后训练", "蒸馏", "推理模型", "微调"
+      ]
+    },
+    {
+      "id": "infra",
+      "name": "AI Infra",
+      "short_name": "Infra",
+      "keywords": [
+        "vllm", "sglang", "tensorrt", "kv cache", "kv-cache", "quantization",
+        "fp8", "fp4", "kernel", "triton", "cuda", "flashattention", "inference",
+        "serving", "throughput", "latency", "speculative decoding", "distributed",
+        "gpu", "tpu", "mlx", "gguf", "chiplet", "推理优化", "量化", "算子", "吞吐", "显存"
+      ]
+    },
+    {
+      "id": "diffusion",
+      "name": "Diffusion & Multimodal",
+      "short_name": "Diffusion",
+      "keywords": [
+        "diffusion", "flow matching", "consistency model", "one-step", "few-step",
+        "image restoration", "super-resolution", "face restoration", "dit",
+        "world model", "video generation", "multimodal", "vlm", "vla", "vision-language",
+        "扩散模型", "图像复原", "多模态", "世界模型", "视频生成"
+      ]
+    },
+    {
+      "id": "humanities",
+      "name": "人文思考",
+      "short_name": "人文思考",
+      "keywords": [
+        "philosophy", "society", "human", "culture", "ethics", "labor", "career",
+        "education", "cognition", "psychology", "regulation", "governance", "craft",
+        "essay", "reflection", "meaning", "creativity", "sonnet", "alignment",
+        "人文", "思考", "哲学", "社会", "认知", "职业", "教育", "伦理", "反思", "审美", "书评"
+      ]
+    },
+    {
+      "id": "frontier",
+      "name": "Frontier",
+      "short_name": "Frontier",
+      "keywords": [
+        "openai", "anthropic", "deepmind", "gemini", "claude", "gpt", "deepseek",
+        "qwen", "llama", "mistral", "open-source", "open weights", "foundation model",
+        "大模型", "开源模型", "基础模型"
+      ]
+    }
+  ],
+  "kinds": [
+    "Paper",
+    "Open Source",
+    "Release",
+    "Engineering",
+    "Builder Signal",
+    "Industry"
+  ],
+  "sources": [
+    {
+      "id": "hf-papers",
+      "type": "hf_papers",
+      "name": "HF Daily Papers",
+      "home_url": "https://huggingface.co/papers",
+      "description": "Hugging Face 每日社区高赞前沿论文，附带 arXiv 与开源仓库链接。",
+      "tier": "papers",
+      "enabled": true,
+      "max_items": 25
+    },
+    {
+      "id": "arxiv-multi",
+      "type": "arxiv",
+      "name": "arXiv",
+      "home_url": "https://arxiv.org/list/cs.AI/recent",
+      "description": "官方 API 直连 cs.AI / cs.CL / cs.LG / cs.CV 最新预印本论文。",
+      "tier": "papers",
+      "enabled": true,
+      "max_items": 30,
+      "categories": ["cs.AI", "cs.CL", "cs.LG", "cs.CV"]
+    },
+    {
+      "id": "hn-frontpage",
+      "type": "hackernews",
+      "name": "Hacker News",
+      "home_url": "https://news.ycombinator.com/",
+      "description": "Algolia API 拉取 HN 首页高分工程讨论与一线开发者实测。",
+      "tier": "community",
+      "enabled": true,
+      "max_items": 20,
+      "ai_filter": true
+    },
+    {
+      "id": "github-hot",
+      "type": "github_hot",
+      "name": "GitHub Hot AI",
+      "home_url": "https://github.com/trending",
+      "description": "组合 GitHub Trending 今日飙升 AI 仓库与近 30 天新建高星项目。",
+      "tier": "opensource",
+      "enabled": true,
+      "max_items": 20,
+      "new_repo_days": 30
+    },
+    {
+      "id": "rss-openai",
+      "type": "rss",
+      "name": "OpenAI News",
+      "home_url": "https://openai.com/news/",
+      "description": "OpenAI 官方模型发布、安全研究与工程技术博客。",
+      "tier": "official",
+      "enabled": true,
+      "max_items": 12,
+      "url": "https://openai.com/news/rss.xml"
+    },
+    {
+      "id": "rss-hf-blog",
+      "type": "rss",
+      "name": "Hugging Face Blog",
+      "home_url": "https://huggingface.co/blog",
+      "description": "开源权重生态、量化推理与训练配方的官方深度工程文章。",
+      "tier": "official",
+      "enabled": true,
+      "max_items": 12,
+      "url": "https://huggingface.co/blog/feed.xml"
+    },
+    {
+      "id": "rss-deepmind",
+      "type": "rss",
+      "name": "Google DeepMind",
+      "home_url": "https://deepmind.google/discover/blog/",
+      "description": "Google DeepMind 官方前沿研究、Agent 安全与基础模型动态。",
+      "tier": "official",
+      "enabled": true,
+      "max_items": 10,
+      "url": "https://deepmind.google/blog/rss.xml"
+    },
+    {
+      "id": "rss-google-research",
+      "type": "rss",
+      "name": "Google Research",
+      "home_url": "https://research.google/blog/",
+      "description": "Google Research 算法、多模态与科学计算研究解读。",
+      "tier": "official",
+      "enabled": true,
+      "max_items": 10,
+      "url": "https://research.google/blog/rss/"
+    },
+    {
+      "id": "rss-github-blog",
+      "type": "rss",
+      "name": "GitHub Blog",
+      "home_url": "https://github.blog/",
+      "description": "GitHub 官方工程博客，覆盖 Copilot、Agent Skills 与开发者工具链。",
+      "tier": "official",
+      "enabled": true,
+      "max_items": 10,
+      "url": "https://github.blog/feed/"
+    },
+    {
+      "id": "rss-simonwillison",
+      "type": "rss",
+      "name": "Simon Willison",
+      "home_url": "https://simonwillison.net/",
+      "description": "高频一线 LLM/Agent 工程实战笔记、工具评测与行业观察。",
+      "tier": "engineering",
+      "enabled": true,
+      "max_items": 12,
+      "url": "https://simonwillison.net/atom/everything/"
+    },
+    {
+      "id": "rss-lilianweng",
+      "type": "rss",
+      "name": "Lil'Log",
+      "home_url": "https://lilianweng.github.io/",
+      "description": "Lilian Weng 的经典深度技术长文，涵盖 Agent、RSI、强化学习与扩散模型。",
+      "tier": "engineering",
+      "enabled": true,
+      "max_items": 8,
+      "url": "https://lilianweng.github.io/index.xml"
+    },
+    {
+      "id": "rss-latent-space",
+      "type": "rss",
+      "name": "Latent Space",
+      "home_url": "https://www.latent.space/",
+      "description": "AI Engineer 社区核心播客与 AINews 每日工程要闻精选。",
+      "tier": "engineering",
+      "enabled": true,
+      "max_items": 10,
+      "url": "https://www.latent.space/feed"
+    },
+    {
+      "id": "rss-ahead-of-ai",
+      "type": "rss",
+      "name": "Ahead of AI",
+      "home_url": "https://magazine.sebastianraschka.com/",
+      "description": "Sebastian Raschka 的大模型训练、架构与研究趋势专栏（可按需开启）。",
+      "tier": "engineering",
+      "enabled": false,
+      "max_items": 8,
+      "url": "https://magazine.sebastianraschka.com/feed"
+    },
+    {
+      "id": "builders-x",
+      "type": "builders_x",
+      "name": "X Builders",
+      "home_url": "https://github.com/zarazhangrui/follow-builders",
+      "description": "通过 follow-builders 公开源汇总一线 AI 研究者与创始人 X 原话。",
+      "tier": "builders",
+      "enabled": true,
+      "max_items": 20
+    },
+    {
+      "id": "builders-podcasts",
+      "type": "builders_podcasts",
+      "name": "AI Podcasts",
+      "home_url": "https://github.com/zarazhangrui/follow-builders",
+      "description": "一线 AI 播客最新访谈与文字摘录。",
+      "tier": "builders",
+      "enabled": true,
+      "max_items": 12
+    },
+    {
+      "id": "rss-qbitai",
+      "type": "rss",
+      "name": "量子位",
+      "home_url": "https://www.qbitai.com/",
+      "description": "中文 AI 科技媒体官方 RSS，补充国内大模型、开源与产学研动态。",
+      "tier": "media",
+      "enabled": true,
+      "max_items": 15,
+      "url": "https://www.qbitai.com/feed"
+    },
+    {
+      "id": "wechat-mp",
+      "type": "wechat_mp",
+      "name": "微信公众号",
+      "home_url": "https://mp.weixin.qq.com/",
+      "description": "追踪指定微信公众号：腾讯技术工程、阿里技术、海外独角兽、Z Finance（通过公共 RSS 桥与自建 RSS 服务拉取）。",
+      "tier": "media",
+      "enabled": true,
+      "max_items_per_account": 8,
+      "feed_base_url_env": "WECHAT_RSS_BASE_URL",
+      "auth_token_env": "WECHAT_RSS_AUTH_TOKEN",
+      "accounts": [
+        {
+          "name": "腾讯技术工程",
+          "feed_url": "https://wechat2rss.xlab.app/feed/9685937b45fe9c7a526dbc32e4f24ba879a65b9a.xml",
+          "fallback_urls": [
+            "https://wechat2rss.bestblogs.dev/feed/1e0ac39f8952b2e7f0807313cf2633d25078a171.xml"
+          ],
+          "default_tracks": ["AI Infra", "Agent & Harness"],
+          "enabled": true
+        },
+        {
+          "name": "阿里技术",
+          "feed_url": "https://wechat2rss.bestblogs.dev/feed/6535a444e9651fecae3383363be7589acdebe2b6.xml",
+          "default_tracks": ["AI Infra", "Training & Post-Training"],
+          "enabled": true
+        },
+        {
+          "name": "海外独角兽",
+          "feed_url": "https://wechat2rss.bestblogs.dev/feed/7200d3a5e976d231deb1e40ad33745c0e649b029.xml",
+          "default_tracks": ["Frontier", "人文思考"],
+          "enabled": true
+        },
+        {
+          "name": "Z Finance",
+          "feed_url": "",
+          "feed_id": "MP_WXS_3077513391",
+          "format": "atom",
+          "default_tracks": ["Frontier", "人文思考"],
+          "enabled": true,
+          "note": "通过自建 we-mp-rss (weread_mp) 拉取，服务地址由环境变量 WECHAT_RSS_BASE_URL 提供"
+        }
+      ]
+    }
+  ],
+  "ranking": {
+    "blocked_words": [
+      "抽奖",
+      "优惠券",
+      "限时特惠",
+      "广告",
+      "推广",
+      "免费领取",
+      "买一送一"
+    ],
+    "freshness_half_life_hours": 36.0,
+    "cross_day_lookback_days": 4,
+    "cross_day_penalty": 0.35,
+    "candidate_pool_max": 80,
+    "title_jaccard_threshold": 0.45
+  },
+  "curation": {
+    "min_items": 15,
+    "max_items": 35,
+    "top_picks_count": 4,
+    "min_top_pick_tracks": 2,
+    "min_trends": 3,
+    "max_trends": 5,
+    "min_evidence_per_trend": 2,
+    "max_repair_rounds": 2,
+    "banned_cliches": [
+      "意义重大",
+      "里程碑式",
+      "颠覆性",
+      "铺平了道路",
+      "随着大模型的发展",
+      "引爆全网",
+      "刚刚！",
+      "炸裂！",
+      "重磅突发",
+      "史诗级",
+      "值得关注的重要动态",
+      "不仅如此，而且"
+    ]
+  },
+  "llm": {
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "model": "gemini-3.8-flash",
+    "temperature": 0.2,
+    "timeout_seconds": 90
+  }
+}

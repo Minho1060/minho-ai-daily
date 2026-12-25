@@ -1,0 +1,227 @@
+{
+  "site_title": "Minho AI Daily",
+  "brand_badge": "MINHO AI DAILY",
+  "subtitle": "聚焦 Agent · Eval · RSI · Training · Infra · 人文思考的每日多源 AI 账本",
+  "author_name": "Minho",
+  "author_url": "https://minho1060.github.io/",
+  "author_intro": "每日聚合论文、开源仓库、实验室博客、一线工程讨论与精选公众号，经跨语言实体去重与确定性门禁校验后生成情报账本与 Track 时间线。",
+  "repository_url": "https://github.com/Minho1060/minho-ai-daily",
+  "links": [
+    {
+      "label": "Homepage",
+      "url": "https://minho1060.github.io/"
+    },
+    {
+      "label": "SkillHub",
+      "url": "https://github.com/Minho1060/SkillHub"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/Minho1060"
+    }
+  ],
+  "tracks": [
+    "Agent & Harness",
+    "Agent Eval",
+    "RSI",
+    "Training & Post-Training",
+    "AI Infra",
+    "Diffusion & Multimodal",
+    "人文思考",
+    "Frontier"
+  ],
+  "track_short_names": {
+    "Agent & Harness": "Agent",
+    "Agent Eval": "Eval",
+    "RSI": "RSI",
+    "Training & Post-Training": "Training",
+    "AI Infra": "Infra",
+    "Diffusion & Multimodal": "Diffusion",
+    "人文思考": "人文思考",
+    "Frontier": "Frontier"
+  },
+  "kinds": [
+    "Paper",
+    "Open Source",
+    "Release",
+    "Engineering",
+    "Builder Signal",
+    "Industry"
+  ],
+  "sources_catalog": [
+    {
+      "id": "hf-papers",
+      "name": "HF Daily Papers",
+      "type": "hf_papers",
+      "home_url": "https://huggingface.co/papers",
+      "description": "Hugging Face 每日社区高赞前沿论文，附带 arXiv 与开源仓库链接。",
+      "enabled": true,
+      "accounts": []
+    },
+    {
+      "id": "arxiv-multi",
+      "name": "arXiv",
+      "type": "arxiv",
+      "home_url": "https://arxiv.org/list/cs.AI/recent",
+      "description": "官方 API 直连 cs.AI / cs.CL / cs.LG / cs.CV 最新预印本论文。",
+      "enabled": true,
+      "accounts": []
+    },
+    {
+      "id": "hn-frontpage",
+      "name": "Hacker News",
+      "type": "hackernews",
+      "home_url": "https://news.ycombinator.com/",
+      "description": "Algolia API 拉取 HN 首页高分工程讨论与一线开发者实测。",
+      "enabled": true,
+      "accounts": []
+    },
+    {
+      "id": "github-hot",
+      "name": "GitHub Hot AI",
+      "type": "github_hot",
+      "home_url": "https://github.com/trending",
+      "description": "组合 GitHub Trending 今日飙升 AI 仓库与近 30 天新建高星项目。",
+      "enabled": true,
+      "accounts": []
+    },
+    {
+      "id": "rss-openai",
+      "name": "OpenAI News",
+      "type": "rss",
+      "home_url": "https://openai.com/news/",
+      "description": "OpenAI 官方模型发布、安全研究与工程技术博客。",
+      "enabled": true,
+      "accounts": []
+    },
+    {
+      "id": "rss-hf-blog",
+      "name": "Hugging Face Blog",
+      "type": "rss",
+      "home_url": "https://huggingface.co/blog",
+      "description": "开源权重生态、量化推理与训练配方的官方深度工程文章。",
+      "enabled": true,
+      "accounts": []
+    },
+    {
+      "id": "rss-deepmind",
+      "name": "Google DeepMind",
+      "type": "rss",
+      "home_url": "https://deepmind.google/discover/blog/",
+      "description": "Google DeepMind 官方前沿研究、Agent 安全与基础模型动态。",
+      "enabled": true,
+      "accounts": []
+    },
+    {
+      "id": "rss-google-research",
+      "name": "Google Research",
+      "type": "rss",
+      "home_url": "https://research.google/blog/",
+      "description": "Google Research 算法、多模态与科学计算研究解读。",
+      "enabled": true,
+      "accounts": []
+    },
+    {
+      "id": "rss-github-blog",
+      "name": "GitHub Blog",
+      "type": "rss",
+      "home_url": "https://github.blog/",
+      "description": "GitHub 官方工程博客，覆盖 Copilot、Agent Skills 与开发者工具链。",
+      "enabled": true,
+      "accounts": []
+    },
+    {
+      "id": "rss-simonwillison",
+      "name": "Simon Willison",
+      "type": "rss",
+      "home_url": "https://simonwillison.net/",
+      "description": "高频一线 LLM/Agent 工程实战笔记、工具评测与行业观察。",
+      "enabled": true,
+      "accounts": []
+    },
+    {
+      "id": "rss-lilianweng",
+      "name": "Lil'Log",
+      "type": "rss",
+      "home_url": "https://lilianweng.github.io/",
+      "description": "Lilian Weng 的经典深度技术长文，涵盖 Agent、RSI、强化学习与扩散模型。",
+      "enabled": true,
+      "accounts": []
+    },
+    {
+      "id": "rss-latent-space",
+      "name": "Latent Space",
+      "type": "rss",
+      "home_url": "https://www.latent.space/",
+      "description": "AI Engineer 社区核心播客与 AINews 每日工程要闻精选。",
+      "enabled": true,
+      "accounts": []
+    },
+    {
+      "id": "rss-ahead-of-ai",
+      "name": "Ahead of AI",
+      "type": "rss",
+      "home_url": "https://magazine.sebastianraschka.com/",
+      "description": "Sebastian Raschka 的大模型训练、架构与研究趋势专栏（可按需开启）。",
+      "enabled": false,
+      "accounts": []
+    },
+    {
+      "id": "builders-x",
+      "name": "X Builders",
+      "type": "builders_x",
+      "home_url": "https://github.com/zarazhangrui/follow-builders",
+      "description": "通过 follow-builders 公开源汇总一线 AI 研究者与创始人 X 原话。",
+      "enabled": true,
+      "accounts": []
+    },
+    {
+      "id": "builders-podcasts",
+      "name": "AI Podcasts",
+      "type": "builders_podcasts",
+      "home_url": "https://github.com/zarazhangrui/follow-builders",
+      "description": "一线 AI 播客最新访谈与文字摘录。",
+      "enabled": true,
+      "accounts": []
+    },
+    {
+      "id": "rss-qbitai",
+      "name": "量子位",
+      "type": "rss",
+      "home_url": "https://www.qbitai.com/",
+      "description": "中文 AI 科技媒体官方 RSS，补充国内大模型、开源与产学研动态。",
+      "enabled": true,
+      "accounts": []
+    },
+    {
+      "id": "wechat-mp",
+      "name": "微信公众号",
+      "type": "wechat_mp",
+      "home_url": "https://mp.weixin.qq.com/",
+      "description": "追踪指定微信公众号：腾讯技术工程、阿里技术、海外独角兽、Z Finance（通过公共 RSS 桥与自建 RSS 服务拉取）。",
+      "enabled": true,
+      "accounts": [
+        {
+          "name": "腾讯技术工程",
+          "enabled": true,
+          "note": ""
+        },
+        {
+          "name": "阿里技术",
+          "enabled": true,
+          "note": ""
+        },
+        {
+          "name": "海外独角兽",
+          "enabled": true,
+          "note": ""
+        },
+        {
+          "name": "Z Finance",
+          "enabled": true,
+          "note": "通过自建 we-mp-rss (weread_mp) 拉取，服务地址由环境变量 WECHAT_RSS_BASE_URL 提供"
+        }
+      ]
+    }
+  ]
+}

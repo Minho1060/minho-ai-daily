@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-12-26 00:04:19",
+  "total_days": 1,
+  "total_items": 24,
+  "latest_date": "2026-12-24",
+  "days": [
+    {
+      "date": "2026-12-24",
+      "weekday": "周四",
+      "update_time": "2026-12-24 20:56:43",
+      "curation_mode": "agent",
+      "daily_take": "今日 15 个公开源的信号集中在三条主线：一是 Agent Harness 与长程记忆工程进入方法论沉淀期，Lil'Log 系统梳理自进化 Harness 设计，多篇新论文把长程会话与经验记忆改造成可执行程序；二是三大前沿实验室同日聚焦 Agent 运行监督与安全边界，Google DeepMind 发布实时安全监督代理评估，OpenAI 与 HN 共振讨论多智能体对齐风险；三是推理与后训练继续向低成本与专用反馈收敛，26B 推理模型压进 4.8 GB，执行反馈强化学习开始适配私有代码库。",
+      "selected_count": 24,
+      "trend_count": 4,
+      "live_sources": 15,
+      "cached_sources": 0,
+      "failed_sources": 0,
+      "total_sources": 15,
+      "track_counts": {
+        "RSI": 4,
+        "Agent & Harness": 17,
+        "Training & Post-Training": 4,
+        "Agent Eval": 5,
+        "人文思考": 3,
+        "Frontier": 5,
+        "AI Infra": 4,
+        "Diffusion & Multimodal": 4
+      }
+    }
+  ]
+}

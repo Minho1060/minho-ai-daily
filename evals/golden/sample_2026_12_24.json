@@ -1,0 +1,232 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-12-24",
+  "update_time": "2026-12-24 09:00:00",
+  "stats": {
+    "raw_articles": 148,
+    "blocked_filtered": 2,
+    "unique_clusters": 116,
+    "candidate_count": 10,
+    "multi_source_clusters": 4,
+    "seen_recently_clusters": 1,
+    "live_sources": 4,
+    "cached_sources": 1,
+    "failed_sources": 1,
+    "total_sources": 6
+  },
+  "sources": [
+    {"source_id": "hf-papers", "source_name": "HF Daily Papers", "type": "hf_papers", "tier": "papers", "status": "live", "article_count": 20, "latency_ms": 420, "note": ""},
+    {"source_id": "arxiv-multi", "source_name": "arXiv", "type": "arxiv", "tier": "papers", "status": "live", "article_count": 30, "latency_ms": 610, "note": ""},
+    {"source_id": "hn-frontpage", "source_name": "Hacker News", "type": "hackernews", "tier": "community", "status": "live", "article_count": 18, "latency_ms": 330, "note": ""},
+    {"source_id": "github-hot", "source_name": "GitHub Hot AI", "type": "github_hot", "tier": "opensource", "status": "live", "article_count": 15, "latency_ms": 510, "note": ""},
+    {"source_id": "rss-qbitai", "source_name": "量子位", "type": "rss", "tier": "media", "status": "cached", "article_count": 12, "latency_ms": 10020, "note": "fallback cache after timeout"},
+    {"source_id": "rss-geekpark", "source_name": "极客公园", "type": "rss", "tier": "media", "status": "failed", "article_count": 0, "latency_ms": 980, "note": "HTTP 503: upstream server error"}
+  ],
+  "candidates": [
+    {
+      "id": "E001",
+      "title": "ModularHarness: Verifier-Guided Self-Evolving Tool Suites for Long-Horizon Coding Agents",
+      "summary": "Proposes decomposing agent harnesses into planning, tool-execution, and context-compaction modules that evolve independently via execution feedback on held-out SWE tasks, gaining +6.4% pass@1 under equal token budget.",
+      "primary_url": "https://huggingface.co/papers/2612.14001",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "L. Chen, M. Park",
+      "date": "2026-12-23T18:00:00+00:00",
+      "resonance_count": 3,
+      "sources": [
+        {"source_id": "hf-papers", "name": "HF Daily Papers", "url": "https://huggingface.co/papers/2612.14001", "heat": 142, "heat_unit": "upvotes", "tier": "papers"},
+        {"source_id": "arxiv-multi", "name": "arXiv", "url": "https://arxiv.org/abs/2612.14001", "heat": null, "heat_unit": "", "tier": "papers"},
+        {"source_id": "rss-qbitai", "name": "量子位", "url": "https://www.qbitai.com/2026/12/modular-harness.html", "heat": null, "heat_unit": "", "tier": "media"}
+      ],
+      "entity_keys": ["arxiv:2612.14001"],
+      "seen_recently": false,
+      "suggested_tracks": ["Agent & Harness", "RSI"],
+      "suggested_kind": "Paper",
+      "score": 1.045,
+      "score_parts": {"relevance": 1.0, "freshness": 0.85, "heat": 0.92, "resonance_bonus": 0.18, "cross_day_penalty": 0.0}
+    },
+    {
+      "id": "E002",
+      "title": "open-harness/agent-eval-kit: Deterministic Trajectory Replay & Regression Harness for MCP Agents",
+      "summary": "Open-source Python framework for recording tool calls, replaying deterministic stubs, and gating agent prompt or tool edits in CI with structured failure diffs. Apache-2.0 licensed, 2,840 stars.",
+      "primary_url": "https://github.com/open-harness/agent-eval-kit",
+      "primary_source": "GitHub Hot AI",
+      "tier": "opensource",
+      "author": "open-harness",
+      "date": "2026-12-23T21:30:00+00:00",
+      "resonance_count": 2,
+      "sources": [
+        {"source_id": "github-hot", "name": "GitHub Hot AI", "url": "https://github.com/open-harness/agent-eval-kit", "heat": 2840, "heat_unit": "stars", "tier": "opensource"},
+        {"source_id": "hn-frontpage", "name": "Hacker News", "url": "https://github.com/open-harness/agent-eval-kit", "heat": 412, "heat_unit": "pts", "tier": "community"}
+      ],
+      "entity_keys": ["github:open-harness/agent-eval-kit"],
+      "seen_recently": false,
+      "suggested_tracks": ["Agent & Harness"],
+      "suggested_kind": "Open Source",
+      "score": 0.982,
+      "score_parts": {"relevance": 1.0, "freshness": 0.91, "heat": 0.95, "resonance_bonus": 0.09, "cross_day_penalty": 0.0}
+    },
+    {
+      "id": "E003",
+      "title": "vLLM 0.9.4 Ships Zero-Copy Prefix KV Cache Sharing Across Multi-Agent Sub-Tasks",
+      "summary": "Engineering release introduces paged prefix tree sharing between concurrent sub-agent requests, reducing TTFT by 43% and HBM usage by 31% on 64K-context agent benchmarks.",
+      "primary_url": "https://github.com/vllm-project/vllm",
+      "primary_source": "GitHub Hot AI",
+      "tier": "opensource",
+      "author": "vllm-project",
+      "date": "2026-12-23T19:00:00+00:00",
+      "resonance_count": 2,
+      "sources": [
+        {"source_id": "github-hot", "name": "GitHub Hot AI", "url": "https://github.com/vllm-project/vllm", "heat": 96500, "heat_unit": "stars", "tier": "opensource"},
+        {"source_id": "hn-frontpage", "name": "Hacker News", "url": "https://github.com/vllm-project/vllm", "heat": 328, "heat_unit": "pts", "tier": "community"}
+      ],
+      "entity_keys": ["github:vllm-project/vllm"],
+      "seen_recently": false,
+      "suggested_tracks": ["AI Infra", "Agent & Harness"],
+      "suggested_kind": "Engineering",
+      "score": 0.941,
+      "score_parts": {"relevance": 1.0, "freshness": 0.87, "heat": 0.88, "resonance_bonus": 0.09, "cross_day_penalty": 0.0}
+    },
+    {
+      "id": "E004",
+      "title": "OneStepRestore-DiT: 320M One-Step Diffusion Distillation for Reference-Guided Face Restoration",
+      "summary": "Distills a multimodal DiT teacher into a 320M-parameter single-step model using identity-preserving adversarial and frequency losses, cutting inference latency to 38 ms on an A100 while improving occlusion fidelity.",
+      "primary_url": "https://huggingface.co/papers/2612.14088",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Y. Wu, H. Lin",
+      "date": "2026-12-23T15:00:00+00:00",
+      "resonance_count": 2,
+      "sources": [
+        {"source_id": "hf-papers", "name": "HF Daily Papers", "url": "https://huggingface.co/papers/2612.14088", "heat": 96, "heat_unit": "upvotes", "tier": "papers"},
+        {"source_id": "arxiv-multi", "name": "arXiv", "url": "https://arxiv.org/abs/2612.14088", "heat": null, "heat_unit": "", "tier": "papers"}
+      ],
+      "entity_keys": ["arxiv:2612.14088"],
+      "seen_recently": false,
+      "suggested_tracks": ["Diffusion & Multimodal", "Training & Post-Training"],
+      "suggested_kind": "Paper",
+      "score": 0.912,
+      "score_parts": {"relevance": 1.0, "freshness": 0.81, "heat": 0.72, "resonance_bonus": 0.09, "cross_day_penalty": 0.0}
+    },
+    {
+      "id": "E005",
+      "title": "Entropy-Gated GRPO Halves Reasoning Token Length Without Hurting Math or Coding Accuracy",
+      "summary": "Demonstrates applying RLVR rewards selectively at high-entropy branching tokens during GRPO post-training, cutting average CoT length by 48% on DeepSeek-distilled 7B and 32B models with +1.1% pass@1.",
+      "primary_url": "https://arxiv.org/abs/2612.14112",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "K. Patel, S. Zhou",
+      "date": "2026-12-23T17:20:00+00:00",
+      "resonance_count": 1,
+      "sources": [
+        {"source_id": "arxiv-multi", "name": "arXiv", "url": "https://arxiv.org/abs/2612.14112", "heat": null, "heat_unit": "", "tier": "papers"}
+      ],
+      "entity_keys": ["arxiv:2612.14112"],
+      "seen_recently": false,
+      "suggested_tracks": ["Training & Post-Training"],
+      "suggested_kind": "Paper",
+      "score": 0.842,
+      "score_parts": {"relevance": 1.0, "freshness": 0.84, "heat": 0.0, "resonance_bonus": 0.0, "cross_day_penalty": 0.0}
+    },
+    {
+      "id": "E006",
+      "title": "Simon Willison: Notes on Sandboxing Local Coding Agents Without Breaking Developer Ergonomics",
+      "summary": "Walks through practical filesystem isolation, network allowlists, and credential proxying patterns for daily local coding agents, highlighting where naive Docker wrappers break workflows.",
+      "primary_url": "https://simonwillison.net/2026/Dec/23/agent-sandboxing/",
+      "primary_source": "Simon Willison",
+      "tier": "engineering",
+      "author": "Simon Willison",
+      "date": "2026-12-23T22:00:00+00:00",
+      "resonance_count": 1,
+      "sources": [
+        {"source_id": "rss-simonwillison", "name": "Simon Willison", "url": "https://simonwillison.net/2026/Dec/23/agent-sandboxing/", "heat": null, "heat_unit": "", "tier": "engineering"}
+      ],
+      "entity_keys": [],
+      "seen_recently": false,
+      "suggested_tracks": ["Agent & Harness"],
+      "suggested_kind": "Engineering",
+      "score": 0.818,
+      "score_parts": {"relevance": 0.75, "freshness": 0.93, "heat": 0.0, "resonance_bonus": 0.0, "cross_day_penalty": 0.0}
+    },
+    {
+      "id": "E007",
+      "title": "OpenAI Publishes Practical Guide to Evaluating Verifier Overfitting in Self-Improving Loops",
+      "summary": "Official engineering note detailing held-out test splits and compute-matched baselines to separate genuine generalization from benchmark reward hacking in automated agent evolution.",
+      "primary_url": "https://openai.com/news/verifier-overfitting-eval/",
+      "primary_source": "OpenAI News",
+      "tier": "official",
+      "author": "OpenAI",
+      "date": "2026-12-23T16:00:00+00:00",
+      "resonance_count": 1,
+      "sources": [
+        {"source_id": "rss-openai", "name": "OpenAI News", "url": "https://openai.com/news/verifier-overfitting-eval/", "heat": null, "heat_unit": "", "tier": "official"}
+      ],
+      "entity_keys": [],
+      "seen_recently": false,
+      "suggested_tracks": ["RSI", "Agent & Harness"],
+      "suggested_kind": "Engineering",
+      "score": 0.805,
+      "score_parts": {"relevance": 0.75, "freshness": 0.82, "heat": 0.0, "resonance_bonus": 0.0, "cross_day_penalty": 0.0}
+    },
+    {
+      "id": "E008",
+      "title": "Hugging Face Releases Open FP4 Calibration Toolkit for 30B-Class Local Serving",
+      "summary": "Provides reproducible post-training FP4 quantization recipes and Triton kernels that cut 30B model VRAM footprint below 18 GB with under 0.6% accuracy drop on LiveCodeBench.",
+      "primary_url": "https://huggingface.co/blog/fp4-local-serving",
+      "primary_source": "Hugging Face Blog",
+      "tier": "official",
+      "author": "Hugging Face",
+      "date": "2026-12-23T14:00:00+00:00",
+      "resonance_count": 1,
+      "sources": [
+        {"source_id": "rss-hf-blog", "name": "Hugging Face Blog", "url": "https://huggingface.co/blog/fp4-local-serving", "heat": null, "heat_unit": "", "tier": "official"}
+      ],
+      "entity_keys": [],
+      "seen_recently": false,
+      "suggested_tracks": ["AI Infra", "Frontier"],
+      "suggested_kind": "Release",
+      "score": 0.781,
+      "score_parts": {"relevance": 0.75, "freshness": 0.79, "heat": 0.0, "resonance_bonus": 0.0, "cross_day_penalty": 0.0}
+    },
+    {
+      "id": "E009",
+      "title": "Andrej Karpathy: Why Context Compaction and Eval Hygiene Matter More Than Agent Swarms",
+      "summary": "Argues that most multi-agent demos fail from uncontrolled state drift rather than missing coordination protocols, recommending a single well-instrumented loop with tight context budgets first.",
+      "primary_url": "https://x.com/karpathy/status/20261223001",
+      "primary_source": "X Builders",
+      "tier": "builders",
+      "author": "Andrej Karpathy",
+      "date": "2026-12-23T20:10:00+00:00",
+      "resonance_count": 1,
+      "sources": [
+        {"source_id": "builders-x", "name": "X Builders", "url": "https://x.com/karpathy/status/20261223001", "heat": 6400, "heat_unit": "likes", "tier": "builders"}
+      ],
+      "entity_keys": [],
+      "seen_recently": false,
+      "suggested_tracks": ["Agent & Harness"],
+      "suggested_kind": "Builder Signal",
+      "score": 0.768,
+      "score_parts": {"relevance": 0.75, "freshness": 0.89, "heat": 0.9, "resonance_bonus": 0.0, "cross_day_penalty": 0.0}
+    },
+    {
+      "id": "E010",
+      "title": "Follow-Up: Prior Week Benchmark Dataset Patch for Multimodal Reasoning Suite",
+      "summary": "Minor maintenance update fixing 14 formatting glitches in last week's widely covered multimodal benchmark release.",
+      "primary_url": "https://github.com/example/mm-bench-old",
+      "primary_source": "GitHub Hot AI",
+      "tier": "opensource",
+      "author": "example",
+      "date": "2026-12-21T10:00:00+00:00",
+      "resonance_count": 1,
+      "sources": [
+        {"source_id": "github-hot", "name": "GitHub Hot AI", "url": "https://github.com/example/mm-bench-old", "heat": 120, "heat_unit": "stars", "tier": "opensource"}
+      ],
+      "entity_keys": ["github:example/mm-bench-old"],
+      "seen_recently": true,
+      "suggested_tracks": ["Diffusion & Multimodal"],
+      "suggested_kind": "Open Source",
+      "score": 0.215,
+      "score_parts": {"relevance": 0.5, "freshness": 0.25, "heat": 0.2, "resonance_bonus": 0.0, "cross_day_penalty": 0.35}
+    }
+  ]
+}

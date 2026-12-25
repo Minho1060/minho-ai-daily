@@ -1,0 +1,327 @@
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from .build import build_static_site, ingest_day
+from .config import DEFAULT_CONFIG_PATH, REPO_ROOT, load_config
+from .curate import OpenAICompatClient, curate_with_llm, heuristic_curate
+from .eval import render_eval_markdown, run_eval_suite
+from .models import BEIJING_TZ
+from .rank import cluster_and_rank, format_candidates_for_agent
+from .sources import collect_from_sources
+from .validate import validate_curated, validate_site
+
+
+def _today_cst() -> str:
+    return datetime.now(BEIJING_TZ).strftime("%Y-%m-%d")
+
+
+def cmd_sources(args: argparse.Namespace) -> int:
+    config = load_config(Path(args.config))
+    print(f"{'ID':<20} {'ENABLED':<9} {'TYPE':<18} {'TIER':<12} NAME")
+    print("-" * 78)
+    for src in config.get("sources") or []:
+        enabled = "yes" if src.get("enabled", True) else "no"
+        print(
+            f"{str(src.get('id', '')):<20} {enabled:<9} {str(src.get('type', '')):<18} "
+            f"{str(src.get('tier', '')):<12} {src.get('name', '')}"
+        )
+    return 0
+
+
+def _collect_payload(
+    config: dict[str, Any],
+    target_date: str,
+    data_dir: Path,
+    use_cache: bool,
+    force_refresh: bool,
+    only_sources: list[str] | None,
+) -> dict[str, Any]:
+    cache_path = data_dir / "cache" / "sources_cache.json"
+    raw_entries, telemetry = collect_from_sources(
+        config=config,
+        target_date=target_date,
+        cache_path=cache_path,
+        use_cache=use_cache,
+        force_refresh=force_refresh,
+        only_source_ids=only_sources,
+    )
+    candidates, stats = cluster_and_rank(
+        raw_entries=raw_entries,
+        config=config,
+        target_date=target_date,
+        data_daily_dir=data_dir / "daily",
+    )
+    stats.update(
+        {
+            "live_sources": sum(1 for m in telemetry if m["status"] == "live"),
+            "cached_sources": sum(1 for m in telemetry if m["status"] == "cached"),
+            "failed_sources": sum(1 for m in telemetry if m["status"] == "failed"),
+            "total_sources": len(telemetry),
+        }
+    )
+    return {
+        "schema_version": "1.0",
+        "date": target_date,
+        "update_time": datetime.now(BEIJING_TZ).strftime("%Y-%m-%d %H:%M:%S"),
+        "stats": stats,
+        "sources": telemetry,
+        "candidates": candidates,
+    }
+
+
+def cmd_collect(args: argparse.Namespace) -> int:
+    config = load_config(Path(args.config))
+    data_dir = Path(args.data_dir)
+    only_ids = [s.strip() for s in args.sources.split(",") if s.strip()] if args.sources else None
+
+    payload = _collect_payload(
+        config=config,
+        target_date=args.date,
+        data_dir=data_dir,
+        use_cache=not args.no_cache,
+        force_refresh=args.force,
+        only_sources=only_ids,
+    )
+
+    out_path = Path(args.out) if args.out else (REPO_ROOT / "out" / f"{args.date}_candidates.json")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    st = payload["stats"]
+    print(
+        f"[collect] {args.date}: live={st['live_sources']} cached={st['cached_sources']} "
+        f"failed={st['failed_sources']} / total={st['total_sources']} | "
+        f"raw={st['raw_articles']} -> clusters={st['unique_clusters']} "
+        f"(resonance={st['multi_source_clusters']}) -> candidates={st['candidate_count']}",
+        file=sys.stderr,
+    )
+    for m in payload["sources"]:
+        if m["status"] != "live":
+            print(f"  - [{m['status']}] {m['source_id']} ({m['source_name']}): {m['note']}", file=sys.stderr)
+    print(f"[collect] wrote {out_path}", file=sys.stderr)
+
+    if args.dump_for_agent:
+        print(format_candidates_for_agent(payload))
+    return 0
+
+
+def cmd_curate(args: argparse.Namespace) -> int:
+    config = load_config(Path(args.config))
+    cand_payload = json.loads(Path(args.candidates).read_text(encoding="utf-8"))
+    out_path = Path(args.out) if args.out else (REPO_ROOT / "out" / f"{cand_payload.get('date', _today_cst())}_curated.json")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    if args.fallback_heuristic:
+        curated = heuristic_curate(cand_payload, config)
+        issues = validate_curated(curated, cand_payload, config)
+        if issues:
+            for e in issues:
+                print(f"[error] [{e.code}] {e.path}: {e.message}", file=sys.stderr)
+            return 1
+        out_path.write_text(json.dumps(curated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"[curate] heuristic mode wrote {out_path} ({len(curated['items'])} items)", file=sys.stderr)
+        return 0
+
+    client = OpenAICompatClient.from_env(config, model_override=args.model or None)
+    result = curate_with_llm(cand_payload, config, client)
+    if not result.final_ok or result.curated is None:
+        print(f"[curate] failed after {result.attempts} attempt(s) on {result.model}:", file=sys.stderr)
+        for e in result.final_errors:
+            print(f"  - [{e.code}] {e.path}: {e.message}", file=sys.stderr)
+        return 1
+
+    out_path.write_text(json.dumps(result.curated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(
+        f"[curate] {result.model} succeeded in {result.attempts} attempt(s), "
+        f"{result.latency_ms:.0f} ms, {result.total_tokens} tokens -> {out_path}",
+        file=sys.stderr,
+    )
+    return 0
+
+
+def cmd_build(args: argparse.Namespace) -> int:
+    config = load_config(Path(args.config))
+    data_dir = Path(args.data_dir)
+    site_dir = Path(args.site_dir)
+
+    if args.candidates and args.curated:
+        cand = json.loads(Path(args.candidates).read_text(encoding="utf-8"))
+        cur = json.loads(Path(args.curated).read_text(encoding="utf-8"))
+        saved = ingest_day(
+            candidates_payload=cand,
+            curated_payload=cur,
+            data_daily_dir=data_dir / "daily",
+            config=config,
+            curation_mode=args.curation_mode,
+        )
+        print(f"[build] ingested {saved}", file=sys.stderr)
+
+    manifest = build_static_site(data_dir=data_dir, site_dir=site_dir, config=config)
+    print(
+        f"[build] compiled {manifest['total_days']} day(s), {manifest['total_items']} total items -> {site_dir}",
+        file=sys.stderr,
+    )
+    return 0
+
+
+def cmd_validate(args: argparse.Namespace) -> int:
+    errors = validate_site(Path(args.site_dir), Path(args.data_dir))
+    if errors:
+        for err in errors:
+            print(f"[validate] FAIL: {err}", file=sys.stderr)
+        return 1
+    print("[validate] OK: site artifacts, monthly search shards, and Atom RSS verified.", file=sys.stderr)
+    return 0
+
+
+def cmd_eval(args: argparse.Namespace) -> int:
+    config = load_config(Path(args.config))
+    fixtures_dir = Path(args.fixtures_dir)
+    out_dir = Path(args.out_dir) if args.out_dir else (REPO_ROOT / "out" / "eval")
+    models = [m.strip() for m in args.models.split(",") if m.strip()] if args.models else None
+
+    report = run_eval_suite(
+        fixtures_dir=fixtures_dir,
+        config=config,
+        mock=args.mock,
+        models=models,
+        out_dir=out_dir,
+    )
+    print(render_eval_markdown(report))
+    print(f"[eval] reports saved to {out_dir}", file=sys.stderr)
+    return 0
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    config = load_config(Path(args.config))
+    data_dir = Path(args.data_dir)
+    site_dir = Path(args.site_dir)
+    out_dir = REPO_ROOT / "out" / args.date
+    out_dir.mkdir(parents=True, exist_ok=True)
+    only_ids = [s.strip() for s in args.sources.split(",") if s.strip()] if args.sources else None
+
+    cand_payload = _collect_payload(
+        config=config,
+        target_date=args.date,
+        data_dir=data_dir,
+        use_cache=not args.no_cache,
+        force_refresh=args.force,
+        only_sources=only_ids,
+    )
+    cand_path = out_dir / "candidates.json"
+    cand_path.write_text(json.dumps(cand_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    if not cand_payload.get("candidates"):
+        print("[run] 0 candidates collected; skipping curation and leaving archive unchanged.", file=sys.stderr)
+        return 0
+
+    if args.fallback_heuristic:
+        curated = heuristic_curate(cand_payload, config)
+        mode = "heuristic"
+    else:
+        client = OpenAICompatClient.from_env(config, model_override=args.model or None)
+        res = curate_with_llm(cand_payload, config, client)
+        if not res.final_ok or res.curated is None:
+            for e in res.final_errors:
+                print(f"[run] curation error [{e.code}] {e.path}: {e.message}", file=sys.stderr)
+            return 1
+        curated = res.curated
+        mode = f"llm:{res.model}"
+
+    cur_path = out_dir / "curated.json"
+    cur_path.write_text(json.dumps(curated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    saved = ingest_day(cand_payload, curated, data_dir / "daily", config, curation_mode=mode)
+    manifest = build_static_site(data_dir=data_dir, site_dir=site_dir, config=config)
+    errors = validate_site(site_dir, data_dir)
+    if errors:
+        for err in errors:
+            print(f"[run] validate FAIL: {err}", file=sys.stderr)
+        return 1
+    print(f"[run] published {saved} ({manifest['total_days']} days total, mode={mode})", file=sys.stderr)
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="daily", description="Minho AI Daily CLI")
+    parser.add_argument("--config", default=str(DEFAULT_CONFIG_PATH), help="Path to site.config.json")
+    parser.add_argument("--data-dir", default=str(REPO_ROOT / "data"), help="Path to SSOT data directory")
+    parser.add_argument("--site-dir", default=str(REPO_ROOT / "site"), help="Path to static site directory")
+
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("sources", help="List configured sources and their enabled state")
+
+    p_col = sub.add_parser("collect", help="Collect, deduplicate, and rank candidates")
+    p_col.add_argument("--date", default=_today_cst(), help="Target date YYYY-MM-DD (Asia/Shanghai)")
+    p_col.add_argument("--sources", default="", help="Optional comma-separated source IDs override")
+    p_col.add_argument("--out", default="", help="Output candidates JSON path")
+    p_col.add_argument("--force", action="store_true", help="Bypass fresh local cache")
+    p_col.add_argument("--no-cache", action="store_true", help="Disable cache read/write")
+    p_col.add_argument("--dump-for-agent", action="store_true", help="Print URL-free candidate digest to stdout")
+
+    p_cur = sub.add_parser("curate", help="Curate candidates via OpenAI-compatible LLM or heuristic")
+    p_cur.add_argument("--candidates", required=True, help="Input candidates.json path")
+    p_cur.add_argument("--out", default="", help="Output curated.json path")
+    p_cur.add_argument("--model", default="", help="Optional LLM model ID override")
+    p_cur.add_argument("--fallback-heuristic", action="store_true", help="Use offline heuristic curator")
+
+    p_bld = sub.add_parser("build", help="Optionally ingest curated day and compile static site + RSS")
+    p_bld.add_argument("--candidates", default="", help="Optional candidates.json to ingest")
+    p_bld.add_argument("--curated", default="", help="Optional curated.json to ingest")
+    p_bld.add_argument("--curation-mode", default="agent", help="Mode tag stored in daily JSON")
+
+    sub.add_parser("validate", help="Validate built static site, monthly search shards, and Atom RSS")
+
+    p_eval = sub.add_parser("eval", help="Run curation evaluation harness on golden fixtures")
+    p_eval.add_argument("--mock", action="store_true", help="Run offline deterministic mock evaluation suite")
+    p_eval.add_argument("--models", default="", help="Comma-separated model IDs for live comparison")
+    p_eval.add_argument("--fixtures-dir", default=str(REPO_ROOT / "evals" / "golden"), help="Golden fixtures directory")
+    p_eval.add_argument("--out-dir", default="", help="Output directory for eval reports")
+
+    p_run = sub.add_parser("run", help="Run full collect -> curate -> build -> validate pipeline")
+    p_run.add_argument("--date", default=_today_cst(), help="Target date YYYY-MM-DD (Asia/Shanghai)")
+    p_run.add_argument("--sources", default="", help="Optional comma-separated source IDs override")
+    p_run.add_argument("--model", default="", help="Optional LLM model ID override")
+    p_run.add_argument("--force", action="store_true", help="Bypass fresh local cache")
+    p_run.add_argument("--no-cache", action="store_true", help="Disable cache read/write")
+    p_run.add_argument("--fallback-heuristic", action="store_true", help="Use offline heuristic curator")
+
+    return parser
+
+
+def _load_local_dotenv(env_path: Path) -> None:
+    if not env_path.is_file():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = val
+
+
+def main(argv: list[str] | None = None) -> int:
+    _load_local_dotenv(REPO_ROOT / ".env")
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    handlers = {
+        "sources": cmd_sources,
+        "collect": cmd_collect,
+        "curate": cmd_curate,
+        "build": cmd_build,
+        "validate": cmd_validate,
+        "eval": cmd_eval,
+        "run": cmd_run,
+    }
+    return handlers[args.command](args)

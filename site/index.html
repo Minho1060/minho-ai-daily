@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Minho AI Daily" />
+  <title>Minho AI Daily</title>
+  <link rel="alternate" type="application/atom+xml" title="Minho AI Daily Atom Feed" href="feed/atom.xml" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="topbar-left">
+        <a href="#/" class="brand" id="nav-brand">MINHO AI DAILY</a>
+        <nav class="nav" aria-label="主视图">
+          <button class="nav-btn active" id="tab-daily" type="button" onclick="switchView('daily')">日报</button>
+          <button class="nav-btn" id="tab-timeline" type="button" onclick="switchView('timeline')">时间线</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <div class="sources-hover" id="sources-hover">
+          <button class="sources-trigger" id="sources-trigger" type="button" aria-haspopup="true">
+            <span class="status-dot s-ok" id="sources-dot"></span>
+            <span id="sources-summary">信源</span>
+          </button>
+          <div class="sources-popover-bridge">
+            <div class="sources-popover" id="sources-popover" role="region" aria-label="信源列表"></div>
+          </div>
+        </div>
+
+        <a class="quiet-link" href="feed/atom.xml" target="_blank" rel="noopener">RSS</a>
+        <a class="quiet-link" id="repo-link" href="https://github.com/Minho1060/minho-ai-daily" target="_blank" rel="noopener">GitHub</a>
+
+        <button class="theme-icon-btn" id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="切换深浅模式" title="切换深浅模式">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main">
+    <!-- DAILY VIEW -->
+    <section id="view-daily">
+      <section class="hero-card">
+        <div class="hero-top">
+          <div class="date-nav">
+            <button class="step-btn" id="btn-prev" type="button" onclick="stepDay(1)" aria-label="前一期">←</button>
+            <select class="date-select" id="date-select" aria-label="选择期数" onchange="goDate(this.value)"></select>
+            <button class="step-btn" id="btn-next" type="button" onclick="stepDay(-1)" aria-label="后一期">→</button>
+          </div>
+          <span class="issue-count mono" id="hero-count"></span>
+        </div>
+        <p class="lead-text" id="daily-take">加载中…</p>
+      </section>
+
+      <section class="section" id="sec-picks">
+        <div class="section-head">
+          <h2 class="section-title">Top Picks</h2>
+        </div>
+        <div class="card-grid" id="picks-grid"></div>
+      </section>
+
+      <section class="section" id="sec-trends">
+        <div class="section-head">
+          <h2 class="section-title">趋势判断</h2>
+        </div>
+        <div class="card-grid" id="trends-grid"></div>
+      </section>
+
+      <section class="section" id="sec-ledger">
+        <div class="ledger-head">
+          <div class="section-title-wrap">
+            <h2 class="section-title">全部条目</h2>
+            <span class="muted-num" id="ledger-count"></span>
+          </div>
+          <input class="search-input" id="daily-search" type="search" placeholder="搜索 (/)" oninput="renderLedger()" />
+        </div>
+
+        <div class="track-tabs" id="daily-track-tabs" role="tablist" aria-label="分类筛选"></div>
+        <div class="ledger-surface" id="ledger-list"></div>
+      </section>
+    </section>
+
+    <!-- TRACK TIMELINE VIEW -->
+    <section id="view-timeline" hidden>
+      <div class="ledger-head">
+        <h1 class="section-title" style="font-size:18px;">Track 时间线</h1>
+        <div class="timeline-controls">
+          <button class="collapse-all-btn" id="btn-collapse-all" type="button" onclick="toggleAllTimelineDays()">全部折叠</button>
+          <select class="minimal-select" id="month-select" aria-label="月份" onchange="onMonthChange(this.value)"></select>
+          <input class="search-input" id="timeline-search" type="search" placeholder="搜索 (/)" oninput="renderTimeline()" />
+        </div>
+      </div>
+
+      <div class="track-tabs" id="timeline-track-tabs" role="tablist" aria-label="主线筛选"></div>
+      <div class="timeline-feed" id="timeline-feed"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="quiet-link" id="footer-author" href="https://minho1060.github.io/" target="_blank" rel="noopener">Minho</a>
+      <div class="footer-links" id="footer-links"></div>
+    </div>
+  </footer>
+</body>
+</html>

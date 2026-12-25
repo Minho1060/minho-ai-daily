@@ -1,0 +1,1119 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-12-24",
+  "weekday": "周四",
+  "update_time": "2026-12-24 20:56:43",
+  "curation_mode": "agent",
+  "daily_take": "今日 15 个公开源的信号集中在三条主线：一是 Agent Harness 与长程记忆工程进入方法论沉淀期，Lil'Log 系统梳理自进化 Harness 设计，多篇新论文把长程会话与经验记忆改造成可执行程序；二是三大前沿实验室同日聚焦 Agent 运行监督与安全边界，Google DeepMind 发布实时安全监督代理评估，OpenAI 与 HN 共振讨论多智能体对齐风险；三是推理与后训练继续向低成本与专用反馈收敛，26B 推理模型压进 4.8 GB，执行反馈强化学习开始适配私有代码库。",
+  "stats": {
+    "raw_articles": 200,
+    "blocked_filtered": 0,
+    "unique_clusters": 192,
+    "candidate_count": 80,
+    "multi_source_clusters": 4,
+    "seen_recently_clusters": 0,
+    "live_sources": 15,
+    "cached_sources": 0,
+    "failed_sources": 0,
+    "total_sources": 15,
+    "selected_count": 24,
+    "track_counts": {
+      "RSI": 4,
+      "Agent & Harness": 17,
+      "Training & Post-Training": 4,
+      "Agent Eval": 5,
+      "人文思考": 3,
+      "Frontier": 5,
+      "AI Infra": 4,
+      "Diffusion & Multimodal": 4
+    }
+  },
+  "top_picks": [
+    {
+      "id": "E049",
+      "kind": "Engineering",
+      "tracks": [
+        "RSI",
+        "Agent & Harness"
+      ],
+      "title": "Lil'Log 发布长文《Harness Engineering for Self-Improvement》",
+      "summary": "Lilian Weng 从 I. J. Good 1965 年提出的递归自改进概念出发，系统梳理围绕大模型构建自进化外围系统的工程机制与约束。",
+      "note": "直接把 RSI 讨论从抽象概念拉回 Harness 工程视角，适合用来对照设计评估门禁、反馈回路与演化对象边界。",
+      "primary_url": "https://lilianweng.github.io/posts/2026-07-04-harness",
+      "primary_source": "Lil'Log",
+      "tier": "engineering",
+      "author": "",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-lilianweng",
+          "name": "Lil'Log",
+          "url": "https://lilianweng.github.io/posts/2026-07-04-harness",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "engineering"
+        }
+      ]
+    },
+    {
+      "id": "E020",
+      "kind": "Paper",
+      "tracks": [
+        "Training & Post-Training",
+        "Agent & Harness"
+      ],
+      "title": "EditRL：结合静态分析与执行反馈的私有代码库编码智能体强化学习",
+      "summary": "论文面向训练数据覆盖不足的私有语言与框架，利用静态分析器与执行反馈作为奖励信号，让编码智能体在缺乏公开基准测试的专有代码库中通过 RL 完成适配。",
+      "note": "对实际工程落地很实用：业务私有仓库通常没有现成 SWE-bench 式单测集，把静态分析器并入执行反馈能明显拓宽 RLVR 适用面。",
+      "primary_url": "http://arxiv.org/abs/2612.39703v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Vijayaraghavan Murali, Shubham Ugare, Pengcheng Yin",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.39703"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.39703v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E014",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness"
+      ],
+      "title": "Memory as Program：智能体应运行经验程序而非反复重读历史",
+      "summary": "HF Daily Papers 收录论文并开源 memap-code，探讨如何把智能体在历史交互中积累的成败经验编码为可执行程序，供新任务直接调用而非堆叠进上下文文本。",
+      "note": "切中长程 Agent 上下文膨胀与检索噪音痛点，把记忆从文本 RAG 往可执行技能/程序推进，值得跟进它的代码实现与失败回退机制。",
+      "primary_url": "https://huggingface.co/papers/2612.38570",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Tianyi Tang, Yuyang Li, Jie-Jing Shao",
+      "resonance_count": 1,
+      "heat_badge": "12 upvotes",
+      "entity_keys": [
+        "arxiv:2612.38570",
+        "github:memoryasprogram/memap-code"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.38570",
+          "heat": 12,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E057",
+      "kind": "Release",
+      "tracks": [
+        "Agent Eval",
+        "Agent & Harness",
+        "RSI"
+      ],
+      "title": "Google DeepMind 公布内置实时安全监督智能体的早期评估",
+      "summary": "Google DeepMind 官方博客介绍为其 AI 智能体引入实时安全监督代理（security oversight agent）的设计思路与早期评估结果。",
+      "note": "实时旁路监督器比事后审计更贴近生产需求，接下来重点看它在长链路工具调用中的误杀率与额外延迟开销。",
+      "primary_url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
+      "primary_source": "Google DeepMind",
+      "tier": "official",
+      "author": "",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-deepmind",
+          "name": "Google DeepMind",
+          "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "official"
+        }
+      ]
+    }
+  ],
+  "trends": [
+    {
+      "title": "Agent Harness 从提示词技巧转向结构化系统工程与自进化",
+      "body": "今日多篇工程文章与论文共同指向同一方向：智能体能力瓶颈正从底层模型转向外围执行回路。Lil'Log 系统梳理了面向递归自改进的 Harness 工程，Session Master Kit 针对上下文窗口填满后的重复计算设计长程循环，Memory as Program 提出让智能体直接执行结构化经验程序而非反复重读历史，The Harness 则尝试用统一外框承载桌面与机器人像素级动作。",
+      "evidence_ids": [
+        "E049",
+        "E006",
+        "E014",
+        "E016"
+      ]
+    },
+    {
+      "title": "前沿实验室将「用 Agent 监督 Agent」提上工程日程",
+      "body": "随着编码与网页智能体进入真实生产环境，单纯靠静态规则过滤已难以覆盖长程越界行为。Google DeepMind 公布内置实时安全监督智能体的早期评估，OpenAI 在 A Sonnet for Another Machine 中研究智能体团队的异常社交与控制问题，Latent Space 则汇总了 OpenAI EIM-1、Anthropic 与 Thinking Machines 在模型研发辅助智能体上的监督方案，arXiv 新基准也开始测试用户需求与第三方损害冲突时的权衡。",
+      "evidence_ids": [
+        "E057",
+        "E023",
+        "E034",
+        "E015"
+      ]
+    },
+    {
+      "title": "强化学习后训练与轻量推理并行下探工程成本边界",
+      "body": "训练与推理两端都在压低落地门槛。EditRL 把静态分析与执行反馈引入私有代码库强化学习适配，DESA 针对强化学习专家模型合并提出谱分配方法，HF 博客发布单 LoRA 适配不同推理档位的 Qwen4 Harness 适配器；推理侧则出现压进 4.8 GB 的 26B 推理模型 Neutrino-2、面向 Chiplet GPU 的服务优化分析，以及用普通 Rust 挑战优化 CUDA 的高热讨论。",
+      "evidence_ids": [
+        "E020",
+        "E077",
+        "E044",
+        "E038",
+        "E018",
+        "E054"
+      ]
+    },
+    {
+      "title": "世界模型与空间智能开始转向结构化程序与精简蒸馏",
+      "body": "视觉生成与具身控制领域出现明显的去冗余倾向。SolarWM-Lite 质疑交互式视频世界模型不断堆数据和全流程重跑 DMD 的做法，Video Editing is a Coding Problem 把指令式视频编辑转写成 3D 场景程序以保持跨帧几何一致，Meta 开源的 Memor 统一了潜空间场景记忆解码，WorldRUA 则把世界模型内嵌进零样本机器人软件控制智能体。",
+      "evidence_ids": [
+        "E074",
+        "E071",
+        "E080",
+        "E009"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "E049",
+      "kind": "Engineering",
+      "tracks": [
+        "RSI",
+        "Agent & Harness"
+      ],
+      "title": "Lil'Log 发布长文《Harness Engineering for Self-Improvement》",
+      "summary": "Lilian Weng 从 I. J. Good 1965 年提出的递归自改进概念出发，系统梳理围绕大模型构建自进化外围系统的工程机制与约束。",
+      "note": "直接把 RSI 讨论从抽象概念拉回 Harness 工程视角，适合用来对照设计评估门禁、反馈回路与演化对象边界。",
+      "primary_url": "https://lilianweng.github.io/posts/2026-07-04-harness",
+      "primary_source": "Lil'Log",
+      "tier": "engineering",
+      "author": "",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-lilianweng",
+          "name": "Lil'Log",
+          "url": "https://lilianweng.github.io/posts/2026-07-04-harness",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "engineering"
+        }
+      ]
+    },
+    {
+      "id": "E020",
+      "kind": "Paper",
+      "tracks": [
+        "Training & Post-Training",
+        "Agent & Harness"
+      ],
+      "title": "EditRL：结合静态分析与执行反馈的私有代码库编码智能体强化学习",
+      "summary": "论文面向训练数据覆盖不足的私有语言与框架，利用静态分析器与执行反馈作为奖励信号，让编码智能体在缺乏公开基准测试的专有代码库中通过 RL 完成适配。",
+      "note": "对实际工程落地很实用：业务私有仓库通常没有现成 SWE-bench 式单测集，把静态分析器并入执行反馈能明显拓宽 RLVR 适用面。",
+      "primary_url": "http://arxiv.org/abs/2612.39703v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Vijayaraghavan Murali, Shubham Ugare, Pengcheng Yin",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.39703"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.39703v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E014",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness"
+      ],
+      "title": "Memory as Program：智能体应运行经验程序而非反复重读历史",
+      "summary": "HF Daily Papers 收录论文并开源 memap-code，探讨如何把智能体在历史交互中积累的成败经验编码为可执行程序，供新任务直接调用而非堆叠进上下文文本。",
+      "note": "切中长程 Agent 上下文膨胀与检索噪音痛点，把记忆从文本 RAG 往可执行技能/程序推进，值得跟进它的代码实现与失败回退机制。",
+      "primary_url": "https://huggingface.co/papers/2612.38570",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Tianyi Tang, Yuyang Li, Jie-Jing Shao",
+      "resonance_count": 1,
+      "heat_badge": "12 upvotes",
+      "entity_keys": [
+        "arxiv:2612.38570",
+        "github:memoryasprogram/memap-code"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.38570",
+          "heat": 12,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E057",
+      "kind": "Release",
+      "tracks": [
+        "Agent Eval",
+        "Agent & Harness",
+        "RSI"
+      ],
+      "title": "Google DeepMind 公布内置实时安全监督智能体的早期评估",
+      "summary": "Google DeepMind 官方博客介绍为其 AI 智能体引入实时安全监督代理（security oversight agent）的设计思路与早期评估结果。",
+      "note": "实时旁路监督器比事后审计更贴近生产需求，接下来重点看它在长链路工具调用中的误杀率与额外延迟开销。",
+      "primary_url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
+      "primary_source": "Google DeepMind",
+      "tier": "official",
+      "author": "",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-deepmind",
+          "name": "Google DeepMind",
+          "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "official"
+        }
+      ]
+    },
+    {
+      "id": "E006",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness"
+      ],
+      "title": "Session Master Kit：解决上下文耗尽与重复计算的长程自主循环框架（2 源共振）",
+      "summary": "HF Daily Papers 与 arXiv 双源收录并开源代码，针对编码智能体会话受限于上下文窗口、每次请求反复重算历史文本的瓶颈，设计可长期持续运行的自主循环方案。",
+      "note": "",
+      "primary_url": "https://huggingface.co/papers/2612.39690",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Leszek Sliwko",
+      "resonance_count": 2,
+      "heat_badge": "1 upvotes",
+      "entity_keys": [
+        "arxiv:2612.39690",
+        "github:lsliwko/session-master-kit"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.39690",
+          "heat": 1,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        },
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.39690v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E001",
+      "kind": "Paper",
+      "tracks": [
+        "Agent Eval",
+        "Agent & Harness"
+      ],
+      "title": "WebsiteBench：70 个专家评审全栈站点的浏览器探索重建基准（2 源共振）",
+      "summary": "HF Daily Papers 与 arXiv 同步收录并开源 tiger-ai-lab/websitebench，包含 70 个专家构建与评审的全栈网站，用于评测 AI 智能体仅靠浏览器交互探索重建网站的能力。",
+      "note": "",
+      "primary_url": "https://huggingface.co/papers/2612.39766",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Yuxuan Zhang, Yiwen Xie, Haoxiang Cao",
+      "resonance_count": 2,
+      "heat_badge": "33 upvotes",
+      "entity_keys": [
+        "arxiv:2612.39766",
+        "github:tiger-ai-lab/websitebench"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.39766",
+          "heat": 33,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        },
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.39766v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E023",
+      "kind": "Release",
+      "tracks": [
+        "人文思考",
+        "Agent & Harness",
+        "Frontier"
+      ],
+      "title": "OpenAI 发布《A Sonnet for Another Machine》，研究智能体团队异常行为与控制（2 源共振）",
+      "summary": "OpenAI 官方博客联合 Hacker News 404 分热议，探讨多智能体团队中涌现的意外创作与社交行为，以及由此带来的对齐与可控性影响。",
+      "note": "",
+      "primary_url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+      "primary_source": "OpenAI News",
+      "tier": "official",
+      "author": "",
+      "resonance_count": 2,
+      "heat_badge": "404 pts",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-openai",
+          "name": "OpenAI News",
+          "url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "official"
+        },
+        {
+          "source_id": "hn-frontpage",
+          "name": "Hacker News",
+          "url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+          "heat": 404,
+          "heat_unit": "pts",
+          "tier": "community"
+        }
+      ]
+    },
+    {
+      "id": "E016",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness",
+        "Frontier"
+      ],
+      "title": "The Harness：面向像素级动作智能体的统一执行外框",
+      "summary": "arXiv 新论文针对机械臂控制与桌面操作等从像素直接输出的智能体，跳出单模型单角色范式，探索可跨领域复用的统一 Agent Harness 架构。",
+      "note": "",
+      "primary_url": "http://arxiv.org/abs/2612.39739v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Sihan Xu, Zilin Wang, Hui Shen",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.39739"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.39739v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E008",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness"
+      ],
+      "title": "Agent-Venus：在紧凑模型规模下推进长程智能体的能力与安全前沿",
+      "summary": "HF Daily Papers 获 51 赞并开源 inclusionai/agent-venus，聚焦现实环境长程任务，研究如何在较小参数规模下同步提升智能体执行能力与安全性。",
+      "note": "",
+      "primary_url": "https://huggingface.co/papers/2612.39625",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Venus Team, Weizhi Chen, Sunhao Dai",
+      "resonance_count": 1,
+      "heat_badge": "51 upvotes",
+      "entity_keys": [
+        "arxiv:2612.39625",
+        "github:inclusionai/agent-venus"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.39625",
+          "heat": 51,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E034",
+      "kind": "Engineering",
+      "tracks": [
+        "Agent & Harness",
+        "RSI",
+        "Frontier"
+      ],
+      "title": "Latent Space 汇总 OpenAI EIM-1、Anthropic 与 Thinking Machines 的智能体监督实践",
+      "summary": "AINews 整理三家前沿实验室在「使用智能体辅助构建下一代模型」过程中的监督机制与工程实践。",
+      "note": "",
+      "primary_url": "https://latent.space/p/ainews-agent-oversight",
+      "primary_source": "Latent Space",
+      "tier": "engineering",
+      "author": "swyx .ai",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-latent-space",
+          "name": "Latent Space",
+          "url": "https://latent.space/p/ainews-agent-oversight",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "engineering"
+        }
+      ]
+    },
+    {
+      "id": "E031",
+      "kind": "Paper",
+      "tracks": [
+        "RSI",
+        "Agent Eval",
+        "Agent & Harness"
+      ],
+      "title": "北大系团队推出科研智能体 Fili 并开源 RSI4S-Bench",
+      "summary": "量子位报道北大系团队发布面向科研全流程的个人智能体 Fili，覆盖从论文追踪到实验执行，同时开源评测科研智能体递归自我改进的基准 RSI4S-Bench。",
+      "note": "",
+      "primary_url": "https://www.qbitai.com/2026/12/519301.html",
+      "primary_source": "量子位",
+      "tier": "media",
+      "author": "思邈",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-qbitai",
+          "name": "量子位",
+          "url": "https://www.qbitai.com/2026/12/519301.html",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "media"
+        }
+      ]
+    },
+    {
+      "id": "E015",
+      "kind": "Paper",
+      "tracks": [
+        "Agent Eval",
+        "人文思考",
+        "Agent & Harness"
+      ],
+      "title": "Helpful to the User, Harmless to Others：实时服务场景下的网页智能体冲突基准",
+      "summary": "arXiv 论文构建真实网站服务评测基准，检验网页智能体在满足用户请求与避免损害第三方利益（如为单次就餐同时预订五家餐厅）冲突时的决策边界。",
+      "note": "",
+      "primary_url": "http://arxiv.org/abs/2612.39754v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Jihyuk Byun, Jungmyung Wi, Geewook Kim",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.39754"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.39754v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E041",
+      "kind": "Paper",
+      "tracks": [
+        "Agent Eval",
+        "Agent & Harness"
+      ],
+      "title": "Accuracy Is Stable, Answers Are Not：刻画并利用非贪婪解码下的答案不稳定性",
+      "summary": "论文指出仅看单一准确率会掩盖大语言模型在固定提示词与解码参数下的输出波动，系统分析非贪婪采样中的答案不稳定性并提出利用思路。",
+      "note": "对做 Agent Eval 很有提醒意义：单次跑分稳定不代表单题轨迹可复现，评估回归必须看方差与逐题翻转率。",
+      "primary_url": "http://arxiv.org/abs/2612.39664v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Leon Swazinna, Elisabeth Kirsten, Bruno Demattos Nogueira",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.39664"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.39664v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E044",
+      "kind": "Release",
+      "tracks": [
+        "Agent & Harness",
+        "Training & Post-Training",
+        "Frontier"
+      ],
+      "title": "Hugging Face 博客介绍单 LoRA 适配多推理档位的 Qwen4 Harness 适配器",
+      "summary": "Hugging Face 官方博客发布关于 Qwen4 Harness 适配器的技术更新，用单个 LoRA 适配器覆盖不同推理档位下的高效智能体编程需求。",
+      "note": "",
+      "primary_url": "https://huggingface.co/blog/qwen4-harness-adapters",
+      "primary_source": "Hugging Face Blog",
+      "tier": "official",
+      "author": "",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-hf-blog",
+          "name": "Hugging Face Blog",
+          "url": "https://huggingface.co/blog/qwen4-harness-adapters",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "official"
+        }
+      ]
+    },
+    {
+      "id": "E038",
+      "kind": "Industry",
+      "tracks": [
+        "Training & Post-Training",
+        "AI Infra"
+      ],
+      "title": "Neutrino-2 在 Hacker News 获 452 分热议：4.8 GB 内存运行 26B 推理模型",
+      "summary": "Hacker News 首页高分讨论（452 points，207 条评论），关注将 26B 规模推理模型压缩至 4.8 GB 占用并保持前沿推理表现的工程方案。",
+      "note": "",
+      "primary_url": "https://www.fermionresearch.com/research/neutrino-2",
+      "primary_source": "Hacker News",
+      "tier": "community",
+      "author": "thrtythreeforty",
+      "resonance_count": 1,
+      "heat_badge": "452 pts",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hn-frontpage",
+          "name": "Hacker News",
+          "url": "https://www.fermionresearch.com/research/neutrino-2",
+          "heat": 452,
+          "heat_unit": "pts",
+          "tier": "community"
+        }
+      ]
+    },
+    {
+      "id": "E018",
+      "kind": "Paper",
+      "tracks": [
+        "AI Infra"
+      ],
+      "title": "面向 Chiplet 架构 GPU 的大语言模型推理服务特性分析与优化",
+      "summary": "arXiv 论文指出从单片 GPU 转向芯粒（Chiplet）架构后，物理分布的计算、显存与 I/O 资源会引发传统推理系统的性能异常，并给出针对性服务优化。",
+      "note": "",
+      "primary_url": "http://arxiv.org/abs/2612.39729v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Chihan Cui, Yang Zhou, Ming Liu",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.39729"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.39729v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E054",
+      "kind": "Engineering",
+      "tracks": [
+        "AI Infra"
+      ],
+      "title": "Hacker News 热议：用普通 Rust 代码超越优化版 CUDA 实现",
+      "summary": "Hacker News 收获 381 points 与 144 条评论，围绕使用常规 Rust 代码在特定计算负载下超越手工优化 CUDA 核函数的性能对比展开工程讨论。",
+      "note": "",
+      "primary_url": "https://www.vectorware.com/blog/beating-cuda-with-ordinary-rust",
+      "primary_source": "Hacker News",
+      "tier": "community",
+      "author": "solaarphunk",
+      "resonance_count": 1,
+      "heat_badge": "381 pts",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hn-frontpage",
+          "name": "Hacker News",
+          "url": "https://www.vectorware.com/blog/beating-cuda-with-ordinary-rust",
+          "heat": 381,
+          "heat_unit": "pts",
+          "tier": "community"
+        }
+      ]
+    },
+    {
+      "id": "E077",
+      "kind": "Paper",
+      "tracks": [
+        "Training & Post-Training",
+        "AI Infra"
+      ],
+      "title": "DESA：面向强化学习专家模型合并的谱能量分配方法",
+      "summary": "针对现有模型合并方法主要面向监督微调、忽视 RL 训练权重结构特性的问题，提出在不增加推理成本与重训开销的前提下合并多个 RL 专家模型的方法。",
+      "note": "",
+      "primary_url": "http://arxiv.org/abs/2612.39741v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Hongbo Zhao, Fanhu Zeng, Mingkun Yang",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.39741"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.39741v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E074",
+      "kind": "Paper",
+      "tracks": [
+        "Diffusion & Multimodal"
+      ],
+      "title": "SolarWM-Lite：减少冗余重训流程的轻量交互式视频世界模型",
+      "summary": "论文针对交互式视频世界模型每加新能力就需重跑双向训练、教师强制训练与 DMD 蒸馏整套流水线的高成本问题，探索更精简高效的训练路线。",
+      "note": "对少步扩散蒸馏方向有直接参考价值：如何把 DMD 蒸馏阶段与上游能力迭代解耦，避免每次改目标都整链路重训。",
+      "primary_url": "http://arxiv.org/abs/2612.39765v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Junchao Huang, Shengju Qian, Zixin Zhang",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.39765"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.39765v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E071",
+      "kind": "Paper",
+      "tracks": [
+        "Diffusion & Multimodal"
+      ],
+      "title": "Video Editing is a Coding Problem：通过 3D 场景程序执行指令式视频编辑",
+      "summary": "HF Daily Papers 收录论文，把指令驱动视频编辑从像素或潜空间直接修改转为生成 3D 场景程序，以在编辑目标内容的同时保持跨帧几何与运动一致性。",
+      "note": "",
+      "primary_url": "https://huggingface.co/papers/2612.39604",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Zhengxuan Wei, Hanzhuo Huang, Xinghui Li",
+      "resonance_count": 1,
+      "heat_badge": "7 upvotes",
+      "entity_keys": [
+        "arxiv:2612.39604"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.39604",
+          "heat": 7,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E080",
+      "kind": "Paper",
+      "tracks": [
+        "Diffusion & Multimodal",
+        "Agent & Harness"
+      ],
+      "title": "Meta 开源 Memor：面向空间智能的可扩展灵活场景记忆解码",
+      "summary": "HF Daily Papers 收录并开源 facebookresearch/memor，将各类空间智能任务统一抽象为把图像编码进潜空间场景记忆再按需解码的计算过程。",
+      "note": "",
+      "primary_url": "https://huggingface.co/papers/2612.38632",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Nikhil Keetha, Yuchen Zhang, Johannes Schönberger",
+      "resonance_count": 1,
+      "heat_badge": "6 upvotes",
+      "entity_keys": [
+        "arxiv:2612.38632",
+        "github:facebookresearch/memor"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.38632",
+          "heat": 6,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E009",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness",
+        "Diffusion & Multimodal"
+      ],
+      "title": "WorldRUA：内置世界模型的零样本机器人软件控制智能体",
+      "summary": "HF Daily Papers 获 30 赞并开源 wuro-ai/worldrua，探讨如何借内置世界模型补齐环境反馈，让现成语言模型智能体无需机器人训练数据即可通过软件操作机器人。",
+      "note": "",
+      "primary_url": "https://huggingface.co/papers/2612.38306",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Guangyang Wu, Zhibin Qin, Wenting Luan",
+      "resonance_count": 1,
+      "heat_badge": "30 upvotes",
+      "entity_keys": [
+        "arxiv:2612.38306",
+        "github:wuro-ai/worldrua"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.38306",
+          "heat": 30,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E062",
+      "kind": "Release",
+      "tracks": [
+        "Frontier"
+      ],
+      "title": "Claude Opus 5.6 与 Sonnet 5.6 发布，任务成本降至半数以下",
+      "summary": "Simon Willison 引述 Artificial Analysis 评测数据称，Anthropic 新发布的 Claude Opus 5.6（max）在 Intelligence Index 拿到 65 分登顶，同时单任务成本不到 Fable 5.2 的一半。",
+      "note": "",
+      "primary_url": "https://simonwillison.net/2026/Dec/21/artificial-analysis",
+      "primary_source": "Simon Willison",
+      "tier": "engineering",
+      "author": "",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-simonwillison",
+          "name": "Simon Willison",
+          "url": "https://simonwillison.net/2026/Dec/21/artificial-analysis",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "engineering"
+        }
+      ]
+    },
+    {
+      "id": "E043",
+      "kind": "Builder Signal",
+      "tracks": [
+        "人文思考",
+        "Agent & Harness"
+      ],
+      "title": "Boris Cherny 透露 Anthropic 内部超 80% 合并代码已由 Claude 编写",
+      "summary": "Simon Willison 摘录 Boris Cherny 分享的数据：Claude Code 于 2025 年 2 月上线时仅占 Anthropic 合并代码的个位数百分比，15 个月后该比例已超过 80%。",
+      "note": "",
+      "primary_url": "https://simonwillison.net/2026/Dec/23/boris-cherny",
+      "primary_source": "Simon Willison",
+      "tier": "engineering",
+      "author": "",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-simonwillison",
+          "name": "Simon Willison",
+          "url": "https://simonwillison.net/2026/Dec/23/boris-cherny",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "engineering"
+        }
+      ]
+    }
+  ],
+  "sources_telemetry": [
+    {
+      "source_id": "hf-papers",
+      "source_name": "HF Daily Papers",
+      "type": "hf_papers",
+      "tier": "papers",
+      "status": "live",
+      "article_count": 25,
+      "latency_ms": 1977,
+      "note": "",
+      "fetched_at": "2026-12-24T12:56:40.877916+00:00"
+    },
+    {
+      "source_id": "arxiv-multi",
+      "source_name": "arXiv",
+      "type": "arxiv",
+      "tier": "papers",
+      "status": "live",
+      "article_count": 30,
+      "latency_ms": 1646,
+      "note": "",
+      "fetched_at": "2026-12-24T12:56:40.547371+00:00"
+    },
+    {
+      "source_id": "hn-frontpage",
+      "source_name": "Hacker News",
+      "type": "hackernews",
+      "tier": "community",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 2632,
+      "note": "",
+      "fetched_at": "2026-12-24T12:56:41.533564+00:00"
+    },
+    {
+      "source_id": "github-hot",
+      "source_name": "GitHub Hot AI",
+      "type": "github_hot",
+      "tier": "opensource",
+      "status": "live",
+      "article_count": 20,
+      "latency_ms": 2699,
+      "note": "",
+      "fetched_at": "2026-12-24T12:56:41.599959+00:00"
+    },
+    {
+      "source_id": "rss-openai",
+      "source_name": "OpenAI News",
+      "type": "rss",
+      "tier": "official",
+      "status": "live",
+      "article_count": 12,
+      "latency_ms": 2443,
+      "note": "",
+      "fetched_at": "2026-12-24T12:56:41.343933+00:00"
+    },
+    {
+      "source_id": "rss-hf-blog",
+      "source_name": "Hugging Face Blog",
+      "type": "rss",
+      "tier": "official",
+      "status": "live",
+      "article_count": 12,
+      "latency_ms": 1451,
+      "note": "",
+      "fetched_at": "2026-12-24T12:56:40.352011+00:00"
+    },
+    {
+      "source_id": "rss-deepmind",
+      "source_name": "Google DeepMind",
+      "type": "rss",
+      "tier": "official",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 1058,
+      "note": "",
+      "fetched_at": "2026-12-24T12:56:39.959557+00:00"
+    },
+    {
+      "source_id": "rss-google-research",
+      "source_name": "Google Research",
+      "type": "rss",
+      "tier": "official",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 1760,
+      "note": "",
+      "fetched_at": "2026-12-24T12:56:40.661136+00:00"
+    },
+    {
+      "source_id": "rss-github-blog",
+      "source_name": "GitHub Blog",
+      "type": "rss",
+      "tier": "official",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 1783,
+      "note": "",
+      "fetched_at": "2026-12-24T12:56:41.743276+00:00"
+    },
+    {
+      "source_id": "rss-simonwillison",
+      "source_name": "Simon Willison",
+      "type": "rss",
+      "tier": "engineering",
+      "status": "live",
+      "article_count": 12,
+      "latency_ms": 859,
+      "note": "",
+      "fetched_at": "2026-12-24T12:56:41.212067+00:00"
+    },
+    {
+      "source_id": "rss-lilianweng",
+      "source_name": "Lil'Log",
+      "type": "rss",
+      "tier": "engineering",
+      "status": "live",
+      "article_count": 8,
+      "latency_ms": 839,
+      "note": "",
+      "fetched_at": "2026-12-24T12:56:41.386480+00:00"
+    },
+    {
+      "source_id": "rss-latent-space",
+      "source_name": "Latent Space",
+      "type": "rss",
+      "tier": "engineering",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 3160,
+      "note": "",
+      "fetched_at": "2026-12-24T12:56:43.821566+00:00"
+    },
+    {
+      "source_id": "builders-x",
+      "source_name": "X Builders",
+      "type": "builders_x",
+      "tier": "builders",
+      "status": "live",
+      "article_count": 20,
+      "latency_ms": 918,
+      "note": "",
+      "fetched_at": "2026-12-24T12:56:41.796411+00:00"
+    },
+    {
+      "source_id": "builders-podcasts",
+      "source_name": "AI Podcasts",
+      "type": "builders_podcasts",
+      "tier": "builders",
+      "status": "live",
+      "article_count": 1,
+      "latency_ms": 717,
+      "note": "",
+      "fetched_at": "2026-12-24T12:56:41.930129+00:00"
+    },
+    {
+      "source_id": "rss-qbitai",
+      "source_name": "量子位",
+      "type": "rss",
+      "tier": "media",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 56,
+      "note": "",
+      "fetched_at": "2026-12-24T12:56:41.400077+00:00"
+    }
+  ]
+}

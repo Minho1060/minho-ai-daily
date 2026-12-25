@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-12-26 00:04:19",
+  "total_items": 24,
+  "shards": [
+    {
+      "month": "2026-12",
+      "count": 24,
+      "track_counts": {
+        "RSI": 4,
+        "Agent & Harness": 17,
+        "Training & Post-Training": 4,
+        "Agent Eval": 5,
+        "人文思考": 3,
+        "Frontier": 5,
+        "AI Infra": 4,
+        "Diffusion & Multimodal": 4
+      }
+    }
+  ]
+}

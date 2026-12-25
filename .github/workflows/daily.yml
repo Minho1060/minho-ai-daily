@@ -1,0 +1,104 @@
+name: Daily Publish
+
+on:
+  schedule:
+    # 01:00 UTC = 09:00 Asia/Shanghai
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Optional date override (YYYY-MM-DD, Asia/Shanghai)"
+        required: false
+        default: ""
+      model:
+        description: "Optional model ID override (e.g. gemini-3.8-flash)"
+        required: false
+        default: ""
+      sources:
+        description: "Optional comma-separated source IDs override"
+        required: false
+        default: ""
+      dry_run:
+        description: "Run collect/curate/validate without committing or deploying"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: minho-ai-daily-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect, curate, build, and validate
+        id: run_daily
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai/' }}
+          LLM_MODEL: ${{ inputs.model || vars.LLM_MODEL || 'gemini-3.8-flash' }}
+          WECHAT_RSS_BASE_URL: ${{ secrets.WECHAT_RSS_BASE_URL }}
+          WECHAT_RSS_AUTH_TOKEN: ${{ secrets.WECHAT_RSS_AUTH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$LLM_API_KEY" ] && [ -z "$GEMINI_API_KEY" ]; then
+            echo "No LLM_API_KEY or GEMINI_API_KEY configured in Secrets; skipping scheduled curation cleanly."
+            echo "ran=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ -n "${{ inputs.date }}" ]; then
+            TARGET_DATE="${{ inputs.date }}"
+          else
+            TARGET_DATE="$(TZ=Asia/Shanghai date +%Y-%m-%d)"
+          fi
+          echo "REPORT_DATE=${TARGET_DATE}" >> "$GITHUB_ENV"
+
+          ARGS=(run --date "${TARGET_DATE}" --force)
+          if [ -n "${{ inputs.sources }}" ]; then
+            ARGS+=(--sources "${{ inputs.sources }}")
+          fi
+          python scripts/daily.py "${ARGS[@]}"
+          echo "ran=true" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push daily archive
+        if: steps.run_daily.outputs.ran == 'true' && inputs.dry_run != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/daily/ site/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(daily): publish ${REPORT_DATE} issue"
+            git push origin HEAD:main
+          fi
+
+      - name: Configure Pages
+        if: steps.run_daily.outputs.ran == 'true' && inputs.dry_run != true
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: steps.run_daily.outputs.ran == 'true' && inputs.dry_run != true
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy Pages
+        if: steps.run_daily.outputs.ran == 'true' && inputs.dry_run != true
+        id: deployment
+        uses: actions/deploy-pages@v4
