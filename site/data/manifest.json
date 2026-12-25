@@ -1,9 +1,32 @@
 {
-  "generated_at": "2026-12-26 00:04:19",
-  "total_days": 1,
-  "total_items": 24,
-  "latest_date": "2026-12-24",
+  "generated_at": "2026-12-26 00:37:13",
+  "total_days": 2,
+  "total_items": 42,
+  "latest_date": "2026-12-26",
   "days": [
+    {
+      "date": "2026-12-26",
+      "weekday": "周六",
+      "update_time": "2026-12-26 00:36:42",
+      "curation_mode": "llm:gemini-3.8-flash",
+      "daily_take": "本日技术演进聚焦于 Agent 自我演进（RSI）与运行时脚手架（Harness）的重构。随着长程任务与复杂工具调用成为常态，研究者开始系统性评估 Agent 改进自身脚手架的能力，并通过跨层 KV 缓存共享与循环权重编程等底层创新，在推理系统与算法执行上寻求实质突破。",
+      "selected_count": 18,
+      "trend_count": 3,
+      "live_sources": 16,
+      "cached_sources": 0,
+      "failed_sources": 0,
+      "total_sources": 16,
+      "track_counts": {
+        "Agent & Harness": 12,
+        "RSI": 2,
+        "AI Infra": 1,
+        "Frontier": 5,
+        "Agent Eval": 2,
+        "Training & Post-Training": 3,
+        "Diffusion & Multimodal": 2,
+        "人文思考": 1
+      }
+    },
     {
       "date": "2026-12-24",
       "weekday": "周四",

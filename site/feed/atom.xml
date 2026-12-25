@@ -5,8 +5,15 @@
   <subtitle>聚焦 Agent · Eval · RSI · Training · Infra · 人文思考的每日多源 AI 账本</subtitle>
   <link href="https://minho1060.github.io/minho-ai-daily/feed/atom.xml" rel="self" />
   <link href="https://minho1060.github.io/minho-ai-daily/" rel="alternate" />
-  <updated>2026-12-25T16:04:19Z</updated>
+  <updated>2026-12-25T16:37:13Z</updated>
   <author><name>Minho</name></author>
+  <entry>
+    <id>https://minho1060.github.io/minho-ai-daily/#/2026-12-26</id>
+    <title>Minho AI Daily · 2026-12-26 周六</title>
+    <link href="https://minho1060.github.io/minho-ai-daily/#/2026-12-26" rel="alternate" />
+    <updated>2026-12-26T01:00:00Z</updated>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Daily Take:&lt;/strong&gt; 本日技术演进聚焦于 Agent 自我演进（RSI）与运行时脚手架（Harness）的重构。随着长程任务与复杂工具调用成为常态，研究者开始系统性评估 Agent 改进自身脚手架的能力，并通过跨层 KV 缓存共享与循环权重编程等底层创新，在推理系统与算法执行上寻求实质突破。&lt;/p&gt;&lt;h3&gt;Top Picks&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://huggingface.co/papers/2612.41450&quot;&gt;&lt;strong&gt;[Paper] RSIBench：评估 AI Agent 自我迭代脚手架能力的基准体系&lt;/strong&gt;&lt;/a&gt; (Agent &amp;amp; Harness / RSI) — 针对递归自我改进（RSI）闭环，RSIBench 提出了系统化评估 Agent 能否自主修改并优化自身 Harness（包含上下文调度、工具与反馈机制）的实验框架。&lt;br/&gt;&lt;em&gt;Note: 将自迭代研究从黑盒的权重重训拉回到确定性的脚手架工程，为自主 Agent 的可信演进提供了具可操作性的评估标尺。&lt;/em&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://huggingface.co/papers/2612.40502&quot;&gt;&lt;strong&gt;[Paper] The 2KB Token：跨层共享 KV Cache 解决长上下文推理显存瓶颈&lt;/strong&gt;&lt;/a&gt; (AI Infra / Frontier) — 研究提出直接跨层注意力共享机制，将长上下文 LLM 推理中单 token 的键值占用压缩至 2KB，在 24GB 显存设备上突破并发限制并开源代码库 kvbits。&lt;br/&gt;&lt;em&gt;Note: 直击端侧与低成本服务器运行长上下文时的 KV Cache 墙，相比纯量化方案在保证注意力的同时带来了显著的并发吞吐收益。&lt;/em&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://huggingface.co/papers/2612.41291&quot;&gt;&lt;strong&gt;[Paper] 3DGameAgentBench：多轮动态需求变更下的编码 Agent 评测基准&lt;/strong&gt;&lt;/a&gt; (Agent Eval / Agent &amp;amp; Harness) — 评测 Coding Agent 在多轮对话中根据自然语言生成可玩 3D 游戏的能力，重点考察需求反复追加、修改或撤回时，Agent 是否会破坏已有功能。&lt;br/&gt;&lt;em&gt;Note: 跳出传统代码生成单次通过率的局限，精准切中实际软件迭代中最常出现的退化问题，评测颗粒度极高。&lt;/em&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://huggingface.co/papers/2612.41432&quot;&gt;&lt;strong&gt;[Paper] Looped Weight-Space Programming：利用 LLM 编写 Transformer 权重执行长算法&lt;/strong&gt;&lt;/a&gt; (Training &amp;amp; Post-Training) — 提出让 LLM 将算法单步逻辑写入 Transformer 模块的权重中，通过循环重复执行该模块完成复杂长推理，避免自然语言生成过程中的步数衰减。&lt;br/&gt;&lt;em&gt;Note: 将代码生成与权重空间编程融合，为需要固定状态机或循环不变量的算法任务开辟了不同于思维链的新路径。&lt;/em&gt;&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Trends&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Agent 自主进化焦点从权重微调转向 Harness 自迭代&lt;/strong&gt;: 递归自我改进（RSI）正在从模型参数层面转向外层脚手架。近期研究表明，Agent 的执行可靠性高度依赖提示词、记忆、工具流与上下文编排机制。通过让 Agent 自主重构和演进自身的 Harness 规则，社区开始建立专用的 RSI 评测基准与演化闭环，探索不依赖持续预训练的系统级增量演进路径。&lt;/li&gt;&lt;li&gt;&lt;strong&gt;长程推理瓶颈催生 KV 缓存与权重生成新范式&lt;/strong&gt;: 长上下文和长步长算法推理正撞上硬件物理瓶颈。在推理端，通过直接跨层注意力共享将单 Token 占用压至 2KB，大幅提高了高并发序列下的显存容量；在算法执行端，通过让模型将单步逻辑编译进 Looped Transformer 权重循环执行，绕过了自然语言逐步展开推理的上下文累积与幻觉问题。&lt;/li&gt;&lt;li&gt;&lt;strong&gt;代码与任务评测从单轮生成转向动态需求与持久协同&lt;/strong&gt;: 传统单轮代码生成基准已无法反映真实工业负荷。当多轮对话伴随需求持续修改与回退时，评测指标开始关注破坏已有功能的隐蔽退化；同时在工程流水线中，针对混合架构审查与跨载体组合安全的研究，也推动 Agent 评测向工业级协作场景与真实防御纵深延展。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
   <entry>
     <id>https://minho1060.github.io/minho-ai-daily/#/2026-12-24</id>
     <title>Minho AI Daily · 2026-12-24 周四</title>

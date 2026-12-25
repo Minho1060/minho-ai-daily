@@ -1,0 +1,990 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-12-26",
+  "weekday": "周六",
+  "update_time": "2026-12-26 00:36:42",
+  "curation_mode": "llm:gemini-3.8-flash",
+  "daily_take": "本日技术演进聚焦于 Agent 自我演进（RSI）与运行时脚手架（Harness）的重构。随着长程任务与复杂工具调用成为常态，研究者开始系统性评估 Agent 改进自身脚手架的能力，并通过跨层 KV 缓存共享与循环权重编程等底层创新，在推理系统与算法执行上寻求实质突破。",
+  "stats": {
+    "raw_articles": 228,
+    "blocked_filtered": 0,
+    "unique_clusters": 220,
+    "candidate_count": 80,
+    "multi_source_clusters": 4,
+    "seen_recently_clusters": 7,
+    "live_sources": 16,
+    "cached_sources": 0,
+    "failed_sources": 0,
+    "total_sources": 16,
+    "selected_count": 18,
+    "track_counts": {
+      "Agent & Harness": 12,
+      "RSI": 2,
+      "AI Infra": 1,
+      "Frontier": 5,
+      "Agent Eval": 2,
+      "Training & Post-Training": 3,
+      "Diffusion & Multimodal": 2,
+      "人文思考": 1
+    }
+  },
+  "top_picks": [
+    {
+      "id": "E002",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness",
+        "RSI"
+      ],
+      "title": "RSIBench：评估 AI Agent 自我迭代脚手架能力的基准体系",
+      "summary": "针对递归自我改进（RSI）闭环，RSIBench 提出了系统化评估 Agent 能否自主修改并优化自身 Harness（包含上下文调度、工具与反馈机制）的实验框架。",
+      "note": "将自迭代研究从黑盒的权重重训拉回到确定性的脚手架工程，为自主 Agent 的可信演进提供了具可操作性的评估标尺。",
+      "primary_url": "https://huggingface.co/papers/2612.41450",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Yuxuan Zhang, Haoxiang Cao, Weicheng Gu",
+      "resonance_count": 2,
+      "heat_badge": "22 upvotes",
+      "entity_keys": [
+        "arxiv:2612.41450",
+        "github:agentexams/rsibench"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.41450",
+          "heat": 22,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        },
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.41450v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E011",
+      "kind": "Paper",
+      "tracks": [
+        "AI Infra",
+        "Frontier"
+      ],
+      "title": "The 2KB Token：跨层共享 KV Cache 解决长上下文推理显存瓶颈",
+      "summary": "研究提出直接跨层注意力共享机制，将长上下文 LLM 推理中单 token 的键值占用压缩至 2KB，在 24GB 显存设备上突破并发限制并开源代码库 kvbits。",
+      "note": "直击端侧与低成本服务器运行长上下文时的 KV Cache 墙，相比纯量化方案在保证注意力的同时带来了显著的并发吞吐收益。",
+      "primary_url": "https://huggingface.co/papers/2612.40502",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Lucian Bicsi",
+      "resonance_count": 1,
+      "heat_badge": "8 upvotes",
+      "entity_keys": [
+        "arxiv:2612.40502",
+        "github:hashgrid-labs/kvbits"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.40502",
+          "heat": 8,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E005",
+      "kind": "Paper",
+      "tracks": [
+        "Agent Eval",
+        "Agent & Harness"
+      ],
+      "title": "3DGameAgentBench：多轮动态需求变更下的编码 Agent 评测基准",
+      "summary": "评测 Coding Agent 在多轮对话中根据自然语言生成可玩 3D 游戏的能力，重点考察需求反复追加、修改或撤回时，Agent 是否会破坏已有功能。",
+      "note": "跳出传统代码生成单次通过率的局限，精准切中实际软件迭代中最常出现的退化问题，评测颗粒度极高。",
+      "primary_url": "https://huggingface.co/papers/2612.41291",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Yuanhang Xiao, Weijia Zhang, Qiyi Wang",
+      "resonance_count": 1,
+      "heat_badge": "88 upvotes",
+      "entity_keys": [
+        "arxiv:2612.41291",
+        "github:suyoumo/3dgameagentbench"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.41291",
+          "heat": 88,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E048",
+      "kind": "Paper",
+      "tracks": [
+        "Training & Post-Training"
+      ],
+      "title": "Looped Weight-Space Programming：利用 LLM 编写 Transformer 权重执行长算法",
+      "summary": "提出让 LLM 将算法单步逻辑写入 Transformer 模块的权重中，通过循环重复执行该模块完成复杂长推理，避免自然语言生成过程中的步数衰减。",
+      "note": "将代码生成与权重空间编程融合，为需要固定状态机或循环不变量的算法任务开辟了不同于思维链的新路径。",
+      "primary_url": "https://huggingface.co/papers/2612.41432",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Abdelrahman Elsayed, Ahmed Heakl, Abdelrahman Shaker",
+      "resonance_count": 2,
+      "heat_badge": "6 upvotes",
+      "entity_keys": [
+        "arxiv:2612.41432",
+        "github:mbzuai-oryx/loopedwsp"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.41432",
+          "heat": 6,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        },
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.41432v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    }
+  ],
+  "trends": [
+    {
+      "title": "Agent 自主进化焦点从权重微调转向 Harness 自迭代",
+      "body": "递归自我改进（RSI）正在从模型参数层面转向外层脚手架。近期研究表明，Agent 的执行可靠性高度依赖提示词、记忆、工具流与上下文编排机制。通过让 Agent 自主重构和演进自身的 Harness 规则，社区开始建立专用的 RSI 评测基准与演化闭环，探索不依赖持续预训练的系统级增量演进路径。",
+      "evidence_ids": [
+        "E002",
+        "E006"
+      ]
+    },
+    {
+      "title": "长程推理瓶颈催生 KV 缓存与权重生成新范式",
+      "body": "长上下文和长步长算法推理正撞上硬件物理瓶颈。在推理端，通过直接跨层注意力共享将单 Token 占用压至 2KB，大幅提高了高并发序列下的显存容量；在算法执行端，通过让模型将单步逻辑编译进 Looped Transformer 权重循环执行，绕过了自然语言逐步展开推理的上下文累积与幻觉问题。",
+      "evidence_ids": [
+        "E011",
+        "E048"
+      ]
+    },
+    {
+      "title": "代码与任务评测从单轮生成转向动态需求与持久协同",
+      "body": "传统单轮代码生成基准已无法反映真实工业负荷。当多轮对话伴随需求持续修改与回退时，评测指标开始关注破坏已有功能的隐蔽退化；同时在工程流水线中，针对混合架构审查与跨载体组合安全的研究，也推动 Agent 评测向工业级协作场景与真实防御纵深延展。",
+      "evidence_ids": [
+        "E005",
+        "E009",
+        "E036"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "E002",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness",
+        "RSI"
+      ],
+      "title": "RSIBench：评估 AI Agent 自我迭代脚手架能力的基准体系",
+      "summary": "针对递归自我改进（RSI）闭环，RSIBench 提出了系统化评估 Agent 能否自主修改并优化自身 Harness（包含上下文调度、工具与反馈机制）的实验框架。",
+      "note": "将自迭代研究从黑盒的权重重训拉回到确定性的脚手架工程，为自主 Agent 的可信演进提供了具可操作性的评估标尺。",
+      "primary_url": "https://huggingface.co/papers/2612.41450",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Yuxuan Zhang, Haoxiang Cao, Weicheng Gu",
+      "resonance_count": 2,
+      "heat_badge": "22 upvotes",
+      "entity_keys": [
+        "arxiv:2612.41450",
+        "github:agentexams/rsibench"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.41450",
+          "heat": 22,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        },
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.41450v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E011",
+      "kind": "Paper",
+      "tracks": [
+        "AI Infra",
+        "Frontier"
+      ],
+      "title": "The 2KB Token：跨层共享 KV Cache 解决长上下文推理显存瓶颈",
+      "summary": "研究提出直接跨层注意力共享机制，将长上下文 LLM 推理中单 token 的键值占用压缩至 2KB，在 24GB 显存设备上突破并发限制并开源代码库 kvbits。",
+      "note": "直击端侧与低成本服务器运行长上下文时的 KV Cache 墙，相比纯量化方案在保证注意力的同时带来了显著的并发吞吐收益。",
+      "primary_url": "https://huggingface.co/papers/2612.40502",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Lucian Bicsi",
+      "resonance_count": 1,
+      "heat_badge": "8 upvotes",
+      "entity_keys": [
+        "arxiv:2612.40502",
+        "github:hashgrid-labs/kvbits"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.40502",
+          "heat": 8,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E005",
+      "kind": "Paper",
+      "tracks": [
+        "Agent Eval",
+        "Agent & Harness"
+      ],
+      "title": "3DGameAgentBench：多轮动态需求变更下的编码 Agent 评测基准",
+      "summary": "评测 Coding Agent 在多轮对话中根据自然语言生成可玩 3D 游戏的能力，重点考察需求反复追加、修改或撤回时，Agent 是否会破坏已有功能。",
+      "note": "跳出传统代码生成单次通过率的局限，精准切中实际软件迭代中最常出现的退化问题，评测颗粒度极高。",
+      "primary_url": "https://huggingface.co/papers/2612.41291",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Yuanhang Xiao, Weijia Zhang, Qiyi Wang",
+      "resonance_count": 1,
+      "heat_badge": "88 upvotes",
+      "entity_keys": [
+        "arxiv:2612.41291",
+        "github:suyoumo/3dgameagentbench"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.41291",
+          "heat": 88,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E048",
+      "kind": "Paper",
+      "tracks": [
+        "Training & Post-Training"
+      ],
+      "title": "Looped Weight-Space Programming：利用 LLM 编写 Transformer 权重执行长算法",
+      "summary": "提出让 LLM 将算法单步逻辑写入 Transformer 模块的权重中，通过循环重复执行该模块完成复杂长推理，避免自然语言生成过程中的步数衰减。",
+      "note": "将代码生成与权重空间编程融合，为需要固定状态机或循环不变量的算法任务开辟了不同于思维链的新路径。",
+      "primary_url": "https://huggingface.co/papers/2612.41432",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Abdelrahman Elsayed, Ahmed Heakl, Abdelrahman Shaker",
+      "resonance_count": 2,
+      "heat_badge": "6 upvotes",
+      "entity_keys": [
+        "arxiv:2612.41432",
+        "github:mbzuai-oryx/loopedwsp"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.41432",
+          "heat": 6,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        },
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.41432v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E006",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness",
+        "RSI"
+      ],
+      "title": "RSI-Galaxy：通用 Agent 脚手架的演化、扩展与内化框架",
+      "summary": "研究聚焦长程复杂工具调用环境，系统化分析治理提示词、规划、工具、记忆与上下文工程的脚手架，提出自演化与能力内化的全流程方案。",
+      "note": "深入解构了 Harness 复杂度与模型底层能力之间的动态平衡，为构建工业级自适应 Agent 提供了架构参考。",
+      "primary_url": "https://huggingface.co/papers/2612.41368",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Yingxin Li, Mingqiao Liu, Kaiyu Jiang",
+      "resonance_count": 1,
+      "heat_badge": "30 upvotes",
+      "entity_keys": [
+        "arxiv:2612.41368"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.41368",
+          "heat": 30,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E001",
+      "kind": "Open Source",
+      "tracks": [
+        "Agent & Harness",
+        "Frontier"
+      ],
+      "title": "ccch1mneyyy 开源 dsh-go：支持本地与远程多 Agent 调度的轻量 Harness",
+      "summary": "dsh-go 实现将 DeepSeek Harness、Claude Code 等 Agent 架构部署于手机等端侧运行，同时具备远程控制工作机能力的跨端调度引擎。",
+      "note": "",
+      "primary_url": "https://github.com/ccch1mneyyy/dsh-Go",
+      "primary_source": "GitHub Hot AI",
+      "tier": "opensource",
+      "author": "ccch1mneyyy",
+      "resonance_count": 1,
+      "heat_badge": "2.4k stars today",
+      "entity_keys": [
+        "github:ccch1mneyyy/dsh-go"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "github-hot",
+          "name": "GitHub Hot AI",
+          "url": "https://github.com/ccch1mneyyy/dsh-Go",
+          "heat": 2386,
+          "heat_unit": "stars today",
+          "tier": "opensource"
+        }
+      ]
+    },
+    {
+      "id": "E007",
+      "kind": "Open Source",
+      "tracks": [
+        "Agent & Harness",
+        "Frontier"
+      ],
+      "title": "reverse-api-engineer：将目标网站逆向生成类型化 API 客户端的 Agent 工具",
+      "summary": "该项目能够分析任意网站并自动生成带类型约束的 API 客户端，原生适配 Claude Code、Codex、Cursor 等代码生成环境。",
+      "note": "",
+      "primary_url": "https://github.com/kalil0321/reverse-api-engineer",
+      "primary_source": "GitHub Hot AI",
+      "tier": "opensource",
+      "author": "kalil0321",
+      "resonance_count": 1,
+      "heat_badge": "1.5k stars today",
+      "entity_keys": [
+        "github:kalil0321/reverse-api-engineer"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "github-hot",
+          "name": "GitHub Hot AI",
+          "url": "https://github.com/kalil0321/reverse-api-engineer",
+          "heat": 1522,
+          "heat_unit": "stars today",
+          "tier": "opensource"
+        }
+      ]
+    },
+    {
+      "id": "E008",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness"
+      ],
+      "title": "Memory in the Last Place：有界净损失约束下的编码 Agent 检索记忆机制",
+      "summary": "分析 Coding Agent 检索历史问题记录作为记忆时的负迁移现象，提出有界净损失框架，防止检索到不恰当记录导致任务失败。",
+      "note": "",
+      "primary_url": "http://arxiv.org/abs/2612.41406v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Mehmet Iscan",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.41406"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.41406v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E009",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness"
+      ],
+      "title": "Cross-Carrier Composition Attacks：可插拔 Agent Harness 的新型攻击面研究",
+      "summary": "揭示了跨载体组合攻击机制，针对结合第三方技能、持久记忆与 MCP 工具的多载体 Agent 架构，指出现有单载体防御机制的失效风险。",
+      "note": "",
+      "primary_url": "http://arxiv.org/abs/2612.41397v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Muchan Deng, Xiaoyu Zhang, Shuai Wang",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.41397"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.41397v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E010",
+      "kind": "Open Source",
+      "tracks": [
+        "Agent & Harness",
+        "Frontier"
+      ],
+      "title": "pingdotgg 开源 t3code：跨端控制 Claude Code 与 Codex 的控制端",
+      "summary": "提供轻量交互界面，支持开发者从任意电脑或移动设备远程接管并控制 Claude Code、Codex 等本地编码 Agent 进程。",
+      "note": "",
+      "primary_url": "https://github.com/pingdotgg/t3code",
+      "primary_source": "GitHub Hot AI",
+      "tier": "opensource",
+      "author": "pingdotgg",
+      "resonance_count": 1,
+      "heat_badge": "1.3k stars today",
+      "entity_keys": [
+        "github:pingdotgg/t3code"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "github-hot",
+          "name": "GitHub Hot AI",
+          "url": "https://github.com/pingdotgg/t3code",
+          "heat": 1283,
+          "heat_unit": "stars today",
+          "tier": "opensource"
+        }
+      ]
+    },
+    {
+      "id": "E012",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness",
+        "Diffusion & Multimodal",
+        "Agent Eval"
+      ],
+      "title": "CADFlow：基于专业 CAD 工作流的多模态 Agent 生产力评测基准",
+      "summary": "构建基于工业级专业 CAD 工作流的评估体系，检验多模态大模型 Agent 在几何建模与设计修改等复杂实际任务中的可执行性与准确度。",
+      "note": "",
+      "primary_url": "https://huggingface.co/papers/2612.41332",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Yuchi Wang, Xinyu Fang, Rongyao Fang",
+      "resonance_count": 1,
+      "heat_badge": "8 upvotes",
+      "entity_keys": [
+        "arxiv:2612.41332",
+        "github:wangyuchi369/cadflow_bench"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.41332",
+          "heat": 8,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E018",
+      "kind": "Open Source",
+      "tracks": [
+        "Agent & Harness"
+      ],
+      "title": "sculta：专为 AI Agent 设计的 1.2MB 纯 Rust 3D 建模引擎",
+      "summary": "wrong-nebula 开源轻量级 3D 引擎，提供 B-rep 建模、CLI 与 MCP 服务器接口，作为 Agent 自动化生成 3D 内容时替代 Blender 的轻量方案。",
+      "note": "",
+      "primary_url": "https://github.com/wrong-nebula/sculta",
+      "primary_source": "GitHub Hot AI",
+      "tier": "opensource",
+      "author": "wrong-nebula",
+      "resonance_count": 1,
+      "heat_badge": "38.1k stars",
+      "entity_keys": [
+        "github:wrong-nebula/sculta"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "github-hot",
+          "name": "GitHub Hot AI",
+          "url": "https://github.com/wrong-nebula/sculta",
+          "heat": 38136,
+          "heat_unit": "stars",
+          "tier": "opensource"
+        }
+      ]
+    },
+    {
+      "id": "E028",
+      "kind": "Paper",
+      "tracks": [
+        "Diffusion & Multimodal"
+      ],
+      "title": "WAM Beats VLA on Most Tasks：世界动作模型与视觉动作模型的受控对照",
+      "summary": "在消除预训练底座、动作专家结构与训练数据差异的严格受控实验下，评估表明世界动作模型（WAM）在多数具身任务表现上优于传统 VLA 方案。",
+      "note": "",
+      "primary_url": "http://arxiv.org/abs/2612.41454v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Ying Wu, Boxuan Dong, Heshuai Li",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.41454"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.41454v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E033",
+      "kind": "Paper",
+      "tracks": [
+        "Training & Post-Training"
+      ],
+      "title": "On-Policy Self-Distillation 机制分析：从特权信息到认知对比",
+      "summary": "深入探讨在线策略自蒸馏（OPSD）提升大语言模型推理能力的内在动因，分析利用环境反馈与特权参考解构建认知对比信号的训练机理。",
+      "note": "",
+      "primary_url": "https://huggingface.co/papers/2612.40749",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Yongkang Yang, Zhezheng Hao, Jiarui Yu",
+      "resonance_count": 1,
+      "heat_badge": "5 upvotes",
+      "entity_keys": [
+        "arxiv:2612.40749"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.40749",
+          "heat": 5,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E036",
+      "kind": "Open Source",
+      "tracks": [
+        "Agent & Harness"
+      ],
+      "title": "阿里巴巴开源 open-code-review：确定性规则与 Agent 混合代码审查工具",
+      "summary": "阿里开源内部规模化验证的代码审查系统，采用确定性分析管道加 LLM Agent 的混合架构，提供行级精准注释与多语言安全规则集。",
+      "note": "",
+      "primary_url": "https://github.com/alibaba/open-code-review",
+      "primary_source": "GitHub Hot AI",
+      "tier": "opensource",
+      "author": "alibaba",
+      "resonance_count": 1,
+      "heat_badge": "455 stars today",
+      "entity_keys": [
+        "github:alibaba/open-code-review"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "github-hot",
+          "name": "GitHub Hot AI",
+          "url": "https://github.com/alibaba/open-code-review",
+          "heat": 455,
+          "heat_unit": "stars today",
+          "tier": "opensource"
+        }
+      ]
+    },
+    {
+      "id": "E043",
+      "kind": "Builder Signal",
+      "tracks": [
+        "人文思考"
+      ],
+      "title": "Greptile CEO 探讨人类代码审查演变与工程自动化落地",
+      "summary": "Daksh Gupta 披露其代码审查服务覆盖 GitHub 每日约 2% 的 PR，服务上万家企业，分享了高频代码审查场景下产品壁垒与工程实践观察。",
+      "note": "",
+      "primary_url": "https://www.youtube.com/@LatentSpacePod",
+      "primary_source": "AI Podcasts",
+      "tier": "builders",
+      "author": "Latent Space",
+      "resonance_count": 2,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "builders-podcasts",
+          "name": "AI Podcasts",
+          "url": "https://www.youtube.com/@LatentSpacePod",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "builders"
+        },
+        {
+          "source_id": "rss-latent-space",
+          "name": "Latent Space",
+          "url": "https://latent.space/p/greptile",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "engineering"
+        }
+      ]
+    },
+    {
+      "id": "E058",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness"
+      ],
+      "title": "Beyond a Single Agent：多 Agent 系统中防范提示词感染的信息流控制",
+      "summary": "针对提示注入载荷在多 Agent 协作消息中传播引发的提示词感染问题，提出基于严格信息流控制的防御隔离机制。",
+      "note": "",
+      "primary_url": "https://huggingface.co/papers/2612.37946",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Marlena Flüh, Tolga Erdönmez, Johannes Lohmöller",
+      "resonance_count": 1,
+      "heat_badge": "4 upvotes",
+      "entity_keys": [
+        "arxiv:2612.37946"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.37946",
+          "heat": 4,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E059",
+      "kind": "Engineering",
+      "tracks": [
+        "Training & Post-Training",
+        "Frontier"
+      ],
+      "title": "腾讯云联合 MiniMax 完成 20 余项沙箱优化提升强化学习训练吞吐",
+      "summary": "腾讯云与 MiniMax 合作针对大模型强化学习环境实施了 20 余项沙箱底层优化，显著加速了在线交互式训练的响应与调度效率。",
+      "note": "",
+      "primary_url": "https://www.qbitai.com/2026/12/519501.html",
+      "primary_source": "量子位",
+      "tier": "media",
+      "author": "量子位的朋友们",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-qbitai",
+          "name": "量子位",
+          "url": "https://www.qbitai.com/2026/12/519501.html",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "media"
+        }
+      ]
+    }
+  ],
+  "sources_telemetry": [
+    {
+      "source_id": "hf-papers",
+      "source_name": "HF Daily Papers",
+      "type": "hf_papers",
+      "tier": "papers",
+      "home_url": "https://huggingface.co/papers",
+      "description": "Hugging Face 每日社区高赞前沿论文，附带 arXiv 与开源仓库链接。",
+      "status": "live",
+      "article_count": 25,
+      "latency_ms": 156,
+      "note": "",
+      "fetched_at": "2026-12-25T16:36:39.867253+00:00"
+    },
+    {
+      "source_id": "arxiv-multi",
+      "source_name": "arXiv",
+      "type": "arxiv",
+      "tier": "papers",
+      "home_url": "https://arxiv.org/list/cs.AI/recent",
+      "description": "官方 API 直连 cs.AI / cs.CL / cs.LG / cs.CV 最新预印本论文。",
+      "status": "live",
+      "article_count": 30,
+      "latency_ms": 157,
+      "note": "",
+      "fetched_at": "2026-12-25T16:36:39.868875+00:00"
+    },
+    {
+      "source_id": "hn-frontpage",
+      "source_name": "Hacker News",
+      "type": "hackernews",
+      "tier": "community",
+      "home_url": "https://news.ycombinator.com/",
+      "description": "Algolia API 拉取 HN 首页高分工程讨论与一线开发者实测。",
+      "status": "live",
+      "article_count": 6,
+      "latency_ms": 453,
+      "note": "",
+      "fetched_at": "2026-12-25T16:36:40.164681+00:00"
+    },
+    {
+      "source_id": "github-hot",
+      "source_name": "GitHub Hot AI",
+      "type": "github_hot",
+      "tier": "opensource",
+      "home_url": "https://github.com/trending",
+      "description": "组合 GitHub Trending 今日飙升 AI 仓库与近 30 天新建高星项目。",
+      "status": "live",
+      "article_count": 20,
+      "latency_ms": 672,
+      "note": "",
+      "fetched_at": "2026-12-25T16:36:40.383840+00:00"
+    },
+    {
+      "source_id": "rss-openai",
+      "source_name": "OpenAI News",
+      "type": "rss",
+      "tier": "official",
+      "home_url": "https://openai.com/news/",
+      "description": "OpenAI 官方模型发布、安全研究与工程技术博客。",
+      "status": "live",
+      "article_count": 12,
+      "latency_ms": 198,
+      "note": "",
+      "fetched_at": "2026-12-25T16:36:39.910240+00:00"
+    },
+    {
+      "source_id": "rss-hf-blog",
+      "source_name": "Hugging Face Blog",
+      "type": "rss",
+      "tier": "official",
+      "home_url": "https://huggingface.co/blog",
+      "description": "开源权重生态、量化推理与训练配方的官方深度工程文章。",
+      "status": "live",
+      "article_count": 12,
+      "latency_ms": 134,
+      "note": "",
+      "fetched_at": "2026-12-25T16:36:39.846041+00:00"
+    },
+    {
+      "source_id": "rss-deepmind",
+      "source_name": "Google DeepMind",
+      "type": "rss",
+      "tier": "official",
+      "home_url": "https://deepmind.google/discover/blog/",
+      "description": "Google DeepMind 官方前沿研究、Agent 安全与基础模型动态。",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 160,
+      "note": "",
+      "fetched_at": "2026-12-25T16:36:39.872574+00:00"
+    },
+    {
+      "source_id": "rss-google-research",
+      "source_name": "Google Research",
+      "type": "rss",
+      "tier": "official",
+      "home_url": "https://research.google/blog/",
+      "description": "Google Research 算法、多模态与科学计算研究解读。",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 413,
+      "note": "",
+      "fetched_at": "2026-12-25T16:36:40.125177+00:00"
+    },
+    {
+      "source_id": "rss-github-blog",
+      "source_name": "GitHub Blog",
+      "type": "rss",
+      "tier": "official",
+      "home_url": "https://github.blog/",
+      "description": "GitHub 官方工程博客，覆盖 Copilot、Agent Skills 与开发者工具链。",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 77,
+      "note": "",
+      "fetched_at": "2026-12-25T16:36:39.923531+00:00"
+    },
+    {
+      "source_id": "rss-simonwillison",
+      "source_name": "Simon Willison",
+      "type": "rss",
+      "tier": "engineering",
+      "home_url": "https://simonwillison.net/",
+      "description": "高频一线 LLM/Agent 工程实战笔记、工具评测与行业观察。",
+      "status": "live",
+      "article_count": 12,
+      "latency_ms": 51,
+      "note": "",
+      "fetched_at": "2026-12-25T16:36:39.918788+00:00"
+    },
+    {
+      "source_id": "rss-lilianweng",
+      "source_name": "Lil'Log",
+      "type": "rss",
+      "tier": "engineering",
+      "home_url": "https://lilianweng.github.io/",
+      "description": "Lilian Weng 的经典深度技术长文，涵盖 Agent、RSI、强化学习与扩散模型。",
+      "status": "live",
+      "article_count": 8,
+      "latency_ms": 25,
+      "note": "",
+      "fetched_at": "2026-12-25T16:36:39.894696+00:00"
+    },
+    {
+      "source_id": "rss-latent-space",
+      "source_name": "Latent Space",
+      "type": "rss",
+      "tier": "engineering",
+      "home_url": "https://www.latent.space/",
+      "description": "AI Engineer 社区核心播客与 AINews 每日工程要闻精选。",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 149,
+      "note": "",
+      "fetched_at": "2026-12-25T16:36:40.022192+00:00"
+    },
+    {
+      "source_id": "builders-x",
+      "source_name": "X Builders",
+      "type": "builders_x",
+      "tier": "builders",
+      "home_url": "https://github.com/zarazhangrui/follow-builders",
+      "description": "通过 follow-builders 公开源汇总一线 AI 研究者与创始人 X 原话。",
+      "status": "live",
+      "article_count": 20,
+      "latency_ms": 80,
+      "note": "",
+      "fetched_at": "2026-12-25T16:36:39.974984+00:00"
+    },
+    {
+      "source_id": "builders-podcasts",
+      "source_name": "AI Podcasts",
+      "type": "builders_podcasts",
+      "tier": "builders",
+      "home_url": "https://github.com/zarazhangrui/follow-builders",
+      "description": "一线 AI 播客最新访谈与文字摘录。",
+      "status": "live",
+      "article_count": 1,
+      "latency_ms": 95,
+      "note": "",
+      "fetched_at": "2026-12-25T16:36:40.005978+00:00"
+    },
+    {
+      "source_id": "rss-qbitai",
+      "source_name": "量子位",
+      "type": "rss",
+      "tier": "media",
+      "home_url": "https://www.qbitai.com/",
+      "description": "中文 AI 科技媒体官方 RSS，补充国内大模型、开源与产学研动态。",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 2072,
+      "note": "",
+      "fetched_at": "2026-12-25T16:36:41.991274+00:00"
+    },
+    {
+      "source_id": "wechat-mp",
+      "source_name": "微信公众号",
+      "type": "wechat_mp",
+      "tier": "media",
+      "home_url": "https://mp.weixin.qq.com/",
+      "description": "追踪指定微信公众号：腾讯技术工程、阿里技术、海外独角兽、Z Finance（通过公共 RSS 桥与自建 RSS 服务拉取）。",
+      "status": "live",
+      "article_count": 32,
+      "latency_ms": 846,
+      "note": "4/4 个公众号已拉取",
+      "fetched_at": "2026-12-25T16:36:40.770398+00:00"
+    }
+  ]
+}
