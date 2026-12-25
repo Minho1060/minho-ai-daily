@@ -154,6 +154,35 @@ def validate_curated(
         _check_cliches(summary, f"{p}.summary", banned_cliches, issues)
         _check_cliches(note, f"{p}.note", banned_cliches, issues)
 
+    # 2b. Minimum selected items per tier (e.g. media / WeChat floor)
+    min_items_by_tier = cur_cfg.get("min_items_by_tier") or {}
+    for tier_key, req_raw in min_items_by_tier.items():
+        tier = str(tier_key).strip()
+        req = int(req_raw or 0)
+        if not tier or req <= 0:
+            continue
+        pool_tier_ids = [
+            str(c.get("id"))
+            for c in candidates
+            if c.get("id") and str(c.get("tier") or "") == tier
+        ]
+        effective_req = min(req, len(pool_tier_ids), cfg_max_items)
+        if effective_req <= 0:
+            continue
+        selected_tier_count = sum(
+            1 for cid in selected_ids if str((cand_map.get(cid) or {}).get("tier") or "") == tier
+        )
+        if selected_tier_count < effective_req:
+            unpicked = [cid for cid in pool_tier_ids if cid not in selected_ids][:6]
+            hint = f" Available unpicked IDs in tier '{tier}': {', '.join(unpicked)}." if unpicked else ""
+            issues.append(
+                ValidationIssue(
+                    code="TIER_QUOTA_UNMET",
+                    path="$.items",
+                    message=f"Expected at least {effective_req} items from tier '{tier}', got {selected_tier_count}.{hint}",
+                )
+            )
+
     # 3. Top Picks
     top_picks = curated.get("top_picks")
     if not isinstance(top_picks, list) or len(top_picks) < effective_top_picks:

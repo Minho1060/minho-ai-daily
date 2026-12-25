@@ -344,11 +344,17 @@
     "cross_day_lookback_days": 4,
     "cross_day_penalty": 0.35,
     "candidate_pool_max": 80,
+    "min_candidates_by_tier": {
+      "media": 10
+    },
     "title_jaccard_threshold": 0.45
   },
   "curation": {
     "min_items": 15,
     "max_items": 35,
+    "min_items_by_tier": {
+      "media": 3
+    },
     "top_picks_count": 4,
     "min_top_pick_tracks": 2,
     "min_trends": 3,

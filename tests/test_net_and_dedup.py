@@ -234,6 +234,58 @@ class TestNetAndDedup(unittest.TestCase):
         finally:
             wechat_mp.safe_fetch_text = orig_fetch
 
+    def test_ranking_enforces_min_candidates_by_tier(self) -> None:
+        now_iso = "2026-12-26T00:00:00+00:00"
+        old_iso = "2026-12-20T00:00:00+00:00"
+        raw = []
+        for i in range(6):
+            raw.append(
+                {
+                    "title": f"Fresh Agent Paper {i}: Autonomous Harness Optimization",
+                    "url": f"https://arxiv.org/abs/2612.9000{i}",
+                    "summary": "Agent harness benchmark with code and evaluation numbers.",
+                    "date": now_iso,
+                    "source_id": "arxiv-multi",
+                    "source_name": "arXiv",
+                    "tier": "papers",
+                    "heat": 50 + i,
+                    "heat_unit": "pts",
+                    "entity_keys": [f"arxiv:2612.9000{i}"],
+                }
+            )
+        media_titles = [
+            "字节 Seedance 视频模型全链路复盘与成本剖析",
+            "千问办公发布企业级应用平台与开放生态",
+            "起底大模型基准评测生态的商业与权力结构",
+        ]
+        for i, mtitle in enumerate(media_titles):
+            raw.append(
+                {
+                    "title": mtitle,
+                    "url": f"https://mp.weixin.qq.com/s/test_media_{i}",
+                    "summary": f"中文深度媒体独立专题分析第 {i + 1} 期。",
+                    "date": old_iso,
+                    "source_id": "wechat-mp:Z Finance",
+                    "source_name": "公众号 · Z Finance",
+                    "tier": "media",
+                    "heat": None,
+                    "heat_unit": "",
+                    "entity_keys": [],
+                }
+            )
+        cfg = {
+            "tracks": [{"name": "Agent & Harness", "keywords": ["agent", "harness"]}],
+            "ranking": {
+                "candidate_pool_max": 5,
+                "min_candidates_by_tier": {"media": 2},
+                "freshness_half_life_hours": 36.0,
+            },
+        }
+        cands, _ = cluster_and_rank(raw, cfg, "2026-12-26", now_ts=datetime(2026, 12, 26, tzinfo=timezone.utc).timestamp())
+        self.assertEqual(len(cands), 5)
+        media_cands = [c for c in cands if c["tier"] == "media"]
+        self.assertGreaterEqual(len(media_cands), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

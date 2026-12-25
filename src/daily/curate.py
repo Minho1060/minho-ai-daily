@@ -10,7 +10,7 @@ from typing import Any, Protocol
 
 from .config import track_names
 from .models import CurationRunResult, DEFAULT_KINDS, ValidationIssue
-from .rank import format_candidates_for_agent
+from .rank import apply_tier_floors, format_candidates_for_agent
 from .validate import validate_curated
 
 
@@ -158,7 +158,8 @@ def build_curation_messages(
     allowed_kinds = list(config.get("kinds") or DEFAULT_KINDS)
     banned = cur_cfg.get("banned_cliches") or []
 
-    cand_count = len(candidates_payload.get("candidates") or [])
+    candidates = candidates_payload.get("candidates") or []
+    cand_count = len(candidates)
     min_items = min(int(cur_cfg.get("min_items", 15)), cand_count)
     max_items = min(int(cur_cfg.get("max_items", 35)), cand_count)
     top_n = min(int(cur_cfg.get("top_picks_count", 4)), min_items)
@@ -167,12 +168,28 @@ def build_curation_messages(
     min_ev = int(cur_cfg.get("min_evidence_per_trend", 2))
     target_date = candidates_payload.get("date", "")
 
+    tier_available: dict[str, int] = {}
+    for c in candidates:
+        t = str(c.get("tier") or "")
+        if t:
+            tier_available[t] = tier_available.get(t, 0) + 1
+    tier_floor_parts: list[str] = []
+    for tier, req in (cur_cfg.get("min_items_by_tier") or {}).items():
+        eff = min(int(req), tier_available.get(str(tier), 0), max_items)
+        if eff > 0:
+            tier_floor_parts.append(f"「档位:{tier}」至少 {eff} 条")
+    tier_floor_rule = (
+        f" 硬约束（来源档位下限）：items 中必须包含 {'、'.join(tier_floor_parts)}（优先选择有工程深度、一手实测或来自指定公众号/深度媒体的高价值条目）。"
+        if tier_floor_parts
+        else ""
+    )
+
     system_prompt = (
         "你是 Minho AI Daily 的技术编辑，长期关注 AI Agent & Harness、Agent Eval、RSI、Training & Post-Training、"
         "AI Infra、Diffusion & Multimodal 与人文思考。\n"
         "严格遵守以下规则，只输出单个合法 JSON 对象，不要输出任何 Markdown 解释：\n"
         f"1. 只能引用候选池中真实存在的短 ID（例如 E001），绝不编造新 ID，也不要在 JSON 中写 URL。\n"
-        f"2. items 精选 {min_items} 到 {max_items} 条高信噪比进展；优先选有实质技术细节、开源代码、评测数字或跨源共振的事件，避开近几日已重复报道的旧闻。\n"
+        f"2. items 精选 {min_items} 到 {max_items} 条高信噪比进展；优先选有实质技术细节、开源代码、评测数字或跨源共振的事件，避开近几日已重复报道的旧闻。{tier_floor_rule}\n"
         f"3. 每条 item 包含字段：id, kind, tracks, title, summary, note。\n"
         f"   - kind 必须互斥单选，取值仅限：{json.dumps(allowed_kinds, ensure_ascii=False)}\n"
         f"   - tracks 为 1 到 3 个标签的数组，取值仅限：{json.dumps(allowed_tracks, ensure_ascii=False)}\n"
@@ -294,7 +311,7 @@ def heuristic_curate(candidates_payload: dict[str, Any], config: dict[str, Any])
     banned = [str(w) for w in (cur_cfg.get("banned_cliches") or []) if str(w).strip()]
     candidates = candidates_payload.get("candidates") or []
     target_n = min(max(int(cur_cfg.get("min_items", 15)), 20), int(cur_cfg.get("max_items", 35)), len(candidates))
-    chosen = candidates[:target_n]
+    chosen = apply_tier_floors(candidates, target_n, cur_cfg.get("min_items_by_tier"))
 
     def scrub(text: str) -> str:
         out = text

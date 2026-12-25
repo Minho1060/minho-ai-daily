@@ -95,6 +95,59 @@ def freshness_score(date_iso: str | None, now_ts: float, half_life_hours: float 
         return 0.45
 
 
+def apply_tier_floors(
+    ranked: list[dict[str, Any]],
+    limit: int,
+    min_by_tier: dict[str, Any] | None,
+) -> list[dict[str, Any]]:
+    """Select top `limit` items while guaranteeing per-tier minimums whenever available."""
+    if limit <= 0 or not ranked:
+        return []
+    selected_idx = list(range(min(limit, len(ranked))))
+    floors = {
+        str(tier): int(req)
+        for tier, req in (min_by_tier or {}).items()
+        if str(tier).strip() and int(req) > 0
+    }
+    if not floors:
+        return [ranked[i] for i in selected_idx]
+
+    selected_set = set(selected_idx)
+    for tier, min_req in floors.items():
+        have = sum(1 for i in selected_idx if str(ranked[i].get("tier") or "") == tier)
+        need = min_req - have
+        if need <= 0:
+            continue
+        extras = [
+            i for i in range(len(ranked))
+            if i not in selected_set and str(ranked[i].get("tier") or "") == tier
+        ][:need]
+        for extra_i in extras:
+            if len(selected_idx) < limit:
+                selected_idx.append(extra_i)
+                selected_set.add(extra_i)
+                continue
+            tier_counts: dict[str, int] = {}
+            for i in selected_idx:
+                t = str(ranked[i].get("tier") or "")
+                tier_counts[t] = tier_counts.get(t, 0) + 1
+            evict_pos: int | None = None
+            for pos in range(len(selected_idx) - 1, -1, -1):
+                t = str(ranked[selected_idx[pos]].get("tier") or "")
+                if tier_counts.get(t, 0) > floors.get(t, 0):
+                    evict_pos = pos
+                    break
+            if evict_pos is None:
+                break
+            removed_i = selected_idx.pop(evict_pos)
+            selected_set.remove(removed_i)
+            selected_idx.append(extra_i)
+            selected_set.add(extra_i)
+
+    selected_idx.sort()
+    return [ranked[i] for i in selected_idx]
+
+
 def cluster_and_rank(
     raw_entries: list[dict[str, Any]],
     config: dict[str, Any],
@@ -160,7 +213,8 @@ def cluster_and_rank(
         ranked.append(cl)
 
     ranked.sort(key=lambda c: (c["score"], c["resonance_count"]), reverse=True)
-    candidates = ranked[:pool_max]
+    min_by_tier = ranking_cfg.get("min_candidates_by_tier") or {}
+    candidates = apply_tier_floors(ranked, pool_max, min_by_tier)
     for idx, c in enumerate(candidates, 1):
         c["id"] = f"E{idx:03d}"
 
@@ -197,7 +251,10 @@ def format_candidates_for_agent(candidates_payload: dict[str, Any]) -> str:
         if c.get("entity_keys"):
             flags.append(",".join(c["entity_keys"][:2]))
         tracks_str = ", ".join(c.get("suggested_tracks") or [])
-        meta = " | ".join([p for p in [f"主线:{tracks_str}", f"来源:{srcs}", *flags] if p])
+        tier_str = str(c.get("tier") or "")
+        meta = " | ".join(
+            [p for p in [f"主线:{tracks_str}", f"档位:{tier_str}" if tier_str else "", f"来源:{srcs}", *flags] if p]
+        )
         summary = c.get("summary") or "（无摘要，请仅基于标题事实概括，严禁编造数字）"
         lines.append(f"- **{c['id']}** [{c.get('suggested_kind', 'Industry')}] ({meta})")
         lines.append(f"  标题: {c['title']}")

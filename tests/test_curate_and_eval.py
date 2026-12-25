@@ -60,6 +60,60 @@ class TestCurateAndEval(unittest.TestCase):
         self.assertIn("TOP_PICK_SEEN_RECENTLY", codes)
         self.assertIn("TOP_PICKS_LOW_DIVERSITY", codes)
 
+    def test_validator_and_heuristic_enforce_min_items_by_tier(self) -> None:
+        # Build a 12-candidate payload with 8 papers + 4 media at the tail
+        base = json.loads(json.dumps(self.candidates))
+        cands = base["candidates"][:8]
+        for idx in range(4):
+            cid = f"E{9 + idx:03d}"
+            cands.append(
+                {
+                    "id": cid,
+                    "title": f"公众号深度解析第 {idx + 1} 篇：Agent 工程实践与商业化",
+                    "summary": f"一线工程团队复盘 Agent Harness 落地细节与成本结构，含实测数据样本 #{idx + 1}。",
+                    "primary_url": f"https://mp.weixin.qq.com/s/media_sample_{idx + 1}",
+                    "primary_source": "公众号 · Z Finance",
+                    "tier": "media",
+                    "author": "Z Finance",
+                    "date": "2026-12-24T08:00:00+00:00",
+                    "resonance_count": 1,
+                    "sources": [
+                        {
+                            "source_id": "wechat-mp:Z Finance",
+                            "name": "公众号 · Z Finance",
+                            "url": f"https://mp.weixin.qq.com/s/media_sample_{idx + 1}",
+                            "heat": None,
+                            "heat_unit": "",
+                            "tier": "media",
+                        }
+                    ],
+                    "entity_keys": [],
+                    "seen_recently": False,
+                    "suggested_tracks": ["Frontier", "人文思考"],
+                    "suggested_kind": "Industry",
+                    "score": round(0.40 - 0.01 * idx, 3),
+                }
+            )
+        base["candidates"] = cands
+        cfg = json.loads(json.dumps(self.config))
+        cfg["curation"]["min_items"] = 6
+        cfg["curation"]["max_items"] = 8
+        cfg["curation"]["min_trends"] = 2
+        cfg["curation"]["min_items_by_tier"] = {"media": 3}
+
+        curated = heuristic_curate(base, cfg)
+        self.assertEqual(validate_curated(curated, base, cfg), [])
+        cand_tiers = {c["id"]: c["tier"] for c in cands}
+        selected_media = [it for it in curated["items"] if cand_tiers[it["id"]] == "media"]
+        self.assertGreaterEqual(len(selected_media), 3)
+
+        # Dropping media items below floor must trigger TIER_QUOTA_UNMET
+        broken = json.loads(json.dumps(curated))
+        broken["items"] = [it for it in broken["items"] if cand_tiers[it["id"]] != "media"]
+        broken["top_picks"] = [it["id"] for it in broken["items"][:4]]
+        issues = validate_curated(broken, base, cfg)
+        self.assertIn("TIER_QUOTA_UNMET", {i.code for i in issues})
+
     def test_repair_loop_recovers_from_cliche_and_hallucinated_id(self) -> None:
         clean = heuristic_curate(self.candidates, self.config)
         flawed = json.loads(json.dumps(clean))
