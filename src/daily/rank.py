@@ -273,7 +273,7 @@ def _format_source_meta(c: dict[str, Any]) -> str:
     if c.get("resonance_count", 1) >= 2:
         flags.append(f"{c['resonance_count']}源共振")
     if c.get("seen_recently"):
-        flags.append("近几日已报道")
+        flags.append("近几日已报道(禁止选入top_picks)")
     if c.get("entity_keys"):
         flags.append(",".join(c["entity_keys"][:2]))
     return " | ".join(flags)

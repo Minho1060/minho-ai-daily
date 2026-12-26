@@ -50,6 +50,7 @@ class CurationRunResult:
     raw_outputs: list[str] = field(default_factory=list)
     model: str = ""
     stage1_used: bool = False
+    stage1_attempts: int = 0
     stage1_shortlist_count: int = 0
     stage1_macro_signals: list[str] = field(default_factory=list)
     enriched_count: int = 0

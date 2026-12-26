@@ -166,7 +166,7 @@ def cmd_curate(args: argparse.Namespace) -> int:
 
     out_path.write_text(json.dumps(result.curated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     stage_info = (
-        f"two-stage(shortlist={result.stage1_shortlist_count}, enriched={result.enriched_count})"
+        f"two-stage(s1_attempts={result.stage1_attempts}, shortlist={result.stage1_shortlist_count}, enriched={result.enriched_count})"
         if result.stage1_used
         else f"single-stage(enriched={result.enriched_count})"
     )
@@ -176,6 +176,9 @@ def cmd_curate(args: argparse.Namespace) -> int:
         f"(prompt={result.prompt_tokens}, completion={result.completion_tokens}) -> {out_path}",
         file=sys.stderr,
     )
+    if result.initial_errors:
+        err_summary = ", ".join(f"{e.code}({e.path})" for e in result.initial_errors[:10])
+        print(f"[curate] stage2 repaired initial_errors: {err_summary}", file=sys.stderr)
     return 0
 
 
@@ -284,11 +287,15 @@ def cmd_run(args: argparse.Namespace) -> int:
         )
         cand_path.write_text(json.dumps(cand_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(
-            f"[run] curated via {res.model} (two_stage={res.stage1_used}, shortlist={res.stage1_shortlist_count}, "
-            f"enriched={res.enriched_count}, attempts={res.attempts}, latency={res.latency_ms:.0f}ms, "
-            f"tokens={res.total_tokens} [prompt={res.prompt_tokens}, completion={res.completion_tokens}])",
+            f"[run] curated via {res.model} (two_stage={res.stage1_used}, s1_attempts={res.stage1_attempts}, "
+            f"shortlist={res.stage1_shortlist_count}, enriched={res.enriched_count}, s2_attempts={res.attempts}, "
+            f"latency={res.latency_ms:.0f}ms, tokens={res.total_tokens} "
+            f"[prompt={res.prompt_tokens}, completion={res.completion_tokens}])",
             file=sys.stderr,
         )
+        if res.initial_errors:
+            err_summary = ", ".join(f"{e.code}({e.path})" for e in res.initial_errors[:10])
+            print(f"[run] stage2 repaired initial_errors: {err_summary}", file=sys.stderr)
         cand_tier_by_id = {str(c.get("id") or ""): str(c.get("tier") or "") for c in (cand_payload.get("candidates") or [])}
         tier_dist: dict[str, int] = {}
         track_dist: dict[str, int] = {}

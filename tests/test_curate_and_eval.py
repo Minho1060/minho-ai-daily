@@ -335,6 +335,52 @@ class TestCurateAndEval(unittest.TestCase):
         self.assertEqual(res.stage1_shortlist_count, 45)
         self.assertTrue(res.final_ok)
 
+    def test_mechanical_normalization_avoids_unnecessary_retry_and_strips_signal_ids(self) -> None:
+        base = heuristic_curate(self.candidates, self.config)
+        # Inject purely mechanical slips: wrong date, duplicate item, case mismatch, stray extra trend ID
+        sloppy = json.loads(json.dumps(base))
+        sloppy["date"] = ""
+        sloppy["items"][0]["kind"] = sloppy["items"][0]["kind"].lower()
+        sloppy["items"][0]["tracks"] = [sloppy["items"][0]["tracks"][0].lower(), sloppy["items"][0]["tracks"][0]]
+        sloppy["items"].append(json.loads(json.dumps(sloppy["items"][0])))  # duplicate ID
+        sloppy["trends"][0]["evidence_ids"].append("E999")  # stray ID alongside >=2 valid item IDs
+
+        client = ScriptedMockClient("mock-mech", [json.dumps(sloppy, ensure_ascii=False)])
+        res = curate_with_llm(self.candidates, self.config, client, enable_two_stage=False)
+        self.assertTrue(res.first_pass_ok)
+        self.assertTrue(res.final_ok)
+        self.assertEqual(res.attempts, 1)
+        self.assertEqual(res.curated["date"], self.candidates["date"])
+        self.assertNotIn("E999", res.curated["trends"][0]["evidence_ids"])
+
+    def test_repair_loop_does_not_stack_multiple_failed_turns(self) -> None:
+        clean = heuristic_curate(self.candidates, self.config)
+        bad1 = json.loads(json.dumps(clean))
+        bad1["daily_take"] = "重磅突发！" + bad1["daily_take"]
+        bad2 = json.loads(json.dumps(clean))
+        bad2["daily_take"] = "引爆全网！" + bad2["daily_take"]
+
+        msg_counts: list[int] = []
+
+        class CountingClient(ScriptedMockClient):
+            def chat(self, messages):
+                msg_counts.append(len(messages))
+                return super().chat(messages)
+
+        client = CountingClient(
+            "mock-no-snowball",
+            [
+                json.dumps(bad1, ensure_ascii=False),
+                json.dumps(bad2, ensure_ascii=False),
+                json.dumps(clean, ensure_ascii=False),
+            ],
+        )
+        res = curate_with_llm(self.candidates, self.config, client, max_repair_rounds=2, enable_two_stage=False)
+        self.assertTrue(res.final_ok)
+        self.assertEqual(res.attempts, 3)
+        # Attempt 1: 2 msgs [sys, user]; Attempt 2 & 3: always 4 msgs [sys, user, latest_assistant, latest_repair]
+        self.assertEqual(msg_counts, [2, 4, 4])
+
 
 if __name__ == "__main__":
     unittest.main()

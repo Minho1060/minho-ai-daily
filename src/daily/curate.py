@@ -200,7 +200,7 @@ def build_stage1_messages(
         f"1. 从下方全量去重事件索引中，挑选 {short_min} 到 {short_max} 个最值得进入第二阶段深读精编的候选短 ID（shortlist_ids），绝不编造不存在的 ID，也不要重复 ID。\n"
         "2. 兼顾信源多样性与主题均衡：不要让单一来源（如 arXiv 或 GitHub）独占全部名额，主动发掘官方实验室博客、深度工程博客、一线研究者讨论、优质中文技术与人文思考，以及真正有实质技术增量的论文与开源仓库。\n"
         "3. 避开标记为「近几日已报道」的旧闻（除非有重大新进展），优先保留跨源共振或高信噪比一手进展。\n"
-        "4. macro_signals：基于今日**全部**事件（不仅是入围条目），给出 3 到 5 条简明全盘趋势观察（每条 35-95 字，可在句尾括注 2-3 个代表性 ID），帮助第二阶段把握当日全局主线。\n"
+        "4. macro_signals：基于今日**全部**事件（不仅是入围条目），给出 3 到 5 条简明全盘趋势观察（每条 35-95 字，用纯文字概括主题与转向，**不要**在 macro_signals 中写 E001 这类短 ID）。\n"
         f"{pref_section}"
         "输出 JSON 顶层结构：{\"shortlist_ids\": [\"E001\", ...], \"macro_signals\": [\"...\", ...]}"
     )
@@ -211,6 +211,14 @@ def build_stage1_messages(
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_prompt},
     ]
+
+
+RE_SIGNAL_IDS = re.compile(r"[（(]?\s*(?:E\d{3,4}(?:\s*[,，、/]\s*E\d{3,4})*)\s*[）)]?")
+
+
+def _strip_signal_ids(text: str) -> str:
+    cleaned = RE_SIGNAL_IDS.sub("", text)
+    return re.sub(r"\s{2,}", " ", cleaned).strip(" ；;，,")
 
 
 def validate_stage1_output(
@@ -225,38 +233,36 @@ def validate_stage1_output(
     cur_cfg = config.get("curation") or {}
     candidates = candidates_payload.get("candidates") or []
     cand_ids = {str(c.get("id") or "") for c in candidates if c.get("id")}
+    min_items = int(cur_cfg.get("min_items", 15))
     short_min = min(int(cur_cfg.get("stage1_shortlist_min", 35)), len(cand_ids))
     short_max = min(max(int(cur_cfg.get("stage1_shortlist_max", 45)), short_min), len(cand_ids))
+    # Tolerate slight under-count (e.g. 32 vs 35) and top up deterministically instead of paying for a full retry.
+    hard_min = min(max(min_items, short_min - 5), short_min)
 
     raw_ids = parsed.get("shortlist_ids")
     valid_ids: list[str] = []
+    hallucinated_count = 0
     seen: set[str] = set()
     if not isinstance(raw_ids, list):
         issues.append(ValidationIssue("MISSING_SHORTLIST", "$.shortlist_ids", "shortlist_ids must be an array."))
     else:
-        for idx, item in enumerate(raw_ids):
+        for item in raw_ids:
             cid = str(item or "").strip()
             if not cid:
                 continue
             if cid not in cand_ids:
-                issues.append(
-                    ValidationIssue(
-                        "HALLUCINATED_ID",
-                        f"$.shortlist_ids[{idx}]",
-                        f"ID '{cid}' does not exist in candidate pool.",
-                    )
-                )
+                hallucinated_count += 1
                 continue
             if cid not in seen:
                 seen.add(cid)
                 valid_ids.append(cid)
 
-    if len(valid_ids) < short_min:
+    if len(valid_ids) < hard_min:
         issues.append(
             ValidationIssue(
                 "SHORTLIST_TOO_SMALL",
                 "$.shortlist_ids",
-                f"Expected at least {short_min} valid unique IDs, got {len(valid_ids)}.",
+                f"Expected at least {short_min} valid unique IDs, got {len(valid_ids)} (dropped {hallucinated_count} unknown IDs).",
             )
         )
     if len(valid_ids) > short_max:
@@ -265,7 +271,10 @@ def validate_stage1_output(
     raw_signals = parsed.get("macro_signals")
     signals: list[str] = []
     if isinstance(raw_signals, list):
-        signals = [str(s).strip() for s in raw_signals if str(s or "").strip()]
+        for s in raw_signals:
+            cleaned_s = _strip_signal_ids(str(s or "").strip())
+            if cleaned_s:
+                signals.append(cleaned_s)
     if not signals:
         issues.append(
             ValidationIssue(
@@ -335,7 +344,8 @@ def run_stage1_screening(
     client: ChatClient,
     max_repair_rounds: int = 1,
 ) -> dict[str, Any]:
-    messages = build_stage1_messages(candidates_payload, config)
+    base_messages = build_stage1_messages(candidates_payload, config)
+    messages = list(base_messages)
     total_latency = 0.0
     total_prompt = 0
     total_comp = 0
@@ -345,8 +355,10 @@ def run_stage1_screening(
     best_ids: list[str] = []
     best_signals: list[str] = []
     ok = False
+    attempts_used = 0
 
     for attempt in range(1, max_repair_rounds + 2):
+        attempts_used = attempt
         resp = client.chat(messages)
         total_latency += resp.latency_ms
         total_prompt += resp.prompt_tokens
@@ -374,14 +386,18 @@ def run_stage1_screening(
             break
 
         if attempt <= max_repair_rounds:
-            messages.append({"role": "assistant", "content": resp.content})
-            messages.append({"role": "user", "content": build_repair_prompt(issues)})
+            messages = [
+                *base_messages,
+                {"role": "assistant", "content": resp.content},
+                {"role": "user", "content": build_repair_prompt(issues)},
+            ]
 
     final_ids = _finalize_shortlist(best_ids, candidates_payload, config)
     return {
         "shortlist_ids": final_ids,
         "macro_signals": best_signals,
         "ok": ok,
+        "attempts": attempts_used,
         "latency_ms": total_latency,
         "prompt_tokens": total_prompt,
         "completion_tokens": total_comp,
@@ -450,26 +466,27 @@ def build_curation_messages(
         "你是 Minho AI Daily 的技术编辑，长期关注 AI Agent & Harness、Agent Eval、RSI、Training & Post-Training、"
         "AI Infra、Diffusion & Multimodal、前沿基础模型与人文思考。\n"
         "严格遵守以下规则，只输出单个合法 JSON 对象，不要输出任何 Markdown 解释：\n"
-        f"1. 只能引用下方候选详情中真实存在的短 ID（例如 E001），绝不编造新 ID，也不要在 JSON 中写 URL。\n"
-        f"2. items 精选 {min_items} 到 {max_items} 条高信噪比进展；优先选有实质技术细节、开源代码、评测数字、一线工程复盘或跨源共振的事件，避开近几日已重复报道的旧闻，保持多信源均衡。{tier_floor_rule}\n"
+        f"1. 只能引用下方「入围候选详情」中真实存在的短 ID（例如 E001），绝不编造新 ID，也不要在 JSON 中写 URL。\n"
+        f"2. items 精选 {min_items} 到 {max_items} 条高信噪比进展（建议聚焦 20–28 条，绝不超过 {max_items} 条）；优先选有实质技术细节、开源代码、评测数字、一线工程复盘或跨源共振的事件，避开近几日已重复报道的旧闻，保持多信源均衡。{tier_floor_rule}\n"
         f"3. 每条 item 包含字段：id, kind, tracks, title, summary, note。\n"
         f"   - kind 必须互斥单选，取值仅限：{json.dumps(allowed_kinds, ensure_ascii=False)}\n"
         f"   - tracks 为 1 到 3 个标签的数组（优先 1-2 个最精准的主线），取值仅限：{json.dumps(allowed_tracks, ensure_ascii=False)}"
         f"{track_guide_block}"
         "   - title：去掉震惊体，直说「谁 + 做了什么 + 关键指标」。\n"
         "   - summary：40-100 字客观事实陈述，充分提炼正文摘录里的关键做法与实测数字，绝不编造未出现的数据。\n"
-        "   - note：工程或研究视角简评（30-80 字）。top_picks 中的条目必填 note，其余条目无额外判断可留空字符串。\n"
+        "   - note：工程或研究视角简评（30-80 字）。top_picks 中的条目必填 >=15 字的 note，其余条目无额外判断可留空字符串。\n"
         f"4. top_picks 必须恰好包含 {top_n} 个头版重点 item ID（按重要度从高到低排序，且都在 items 中）。"
         "入选标准必须同时参考以下 4 条："
         "(a) 有一手可验证产物（论文+代码/权重、正式发布、官方技术报告或带实测数据的工程文章），排除纯二手转述或无数据预告；"
         "(b) 对 Agent Harness、Eval、RSI、后训练、推理系统、扩散蒸馏或基础模型有实质做法或成本增量；"
         "(c) 优先有跨源共振（>=2 源）或高单源热度背书；"
-        "(d) 必须是真正的新变化，禁止将标记为「近几日已报道」的条目选入 top_picks。"
-        "硬约束：当候选覆盖多个主线时，top_picks 至少覆盖 2 个不同主线，不要全挤在同一主线。\n"
+        "(d) 必须是真正的新变化，严禁将任何标有「近几日已报道(禁止选入top_picks)」的条目选入 top_picks。"
+        "硬约束：当候选覆盖多个主线时，top_picks 的首主线（tracks[0]）必须至少覆盖 2 个不同主线，不要全挤在同一主线。\n"
         f"5. trends 包含 {min_tr} 到 {max_tr} 条趋势判断（{trend_hint}每条含 title、body（80-180 字，给出明确判断与工程启示）和 evidence_ids（至少 {min_ev} 个存在于 items 中的不同 ID））。\n"
         "6. daily_take 用 2-3 句（70-160 字）概括当日主线。\n"
-        f"7. 禁用公关套话与震惊体词表：{json.dumps(banned, ensure_ascii=False)}。\n"
+        f"7. 严禁出现以下公关套话与震惊体词表（整份 JSON 任何字段均不得包含）：{json.dumps(banned, ensure_ascii=False)}。\n"
         f"{pref_section}"
+        f"8. 输出前逐项自检：(a) date 为 \"{target_date}\"；(b) items 数量在 {min_items}–{max_items} 且无重复 ID；(c) top_picks 恰好 {top_n} 条、都在 items 中、均有 >=15 字 note、不含近几日已报道、首主线 >=2 种；(d) 每条 trend 的 evidence_ids 全部存在于 items 且 >= {min_ev} 个不同 ID；(e) 全文零禁用词。\n"
         "输出 JSON 顶层结构：{\"date\": \"YYYY-MM-DD\", \"daily_take\": \"...\", \"top_picks\": [...], \"trends\": [...], \"items\": [...]}"
     )
 
@@ -493,6 +510,116 @@ def build_repair_prompt(issues: list[ValidationIssue]) -> str:
     for err in issues[:20]:
         lines.append(f"- [{err.code}] {err.path}: {err.message}")
     return "\n".join(lines)
+
+
+def _normalize_curated_mechanically(
+    parsed: dict[str, Any],
+    validation_payload: dict[str, Any],
+    config: dict[str, Any],
+) -> dict[str, Any]:
+    """
+    Fix harmless mechanical formatting slips (whitespace, casing, duplicate IDs, slight item overflow)
+    without ever fabricating content or hiding hallucinated item IDs / banned clichés.
+    """
+    cur_cfg = config.get("curation") or {}
+    max_items = int(cur_cfg.get("max_items", 35))
+    top_n = int(cur_cfg.get("top_picks_count", 4))
+    min_ev = int(cur_cfg.get("min_evidence_per_trend", 2))
+    allowed_kinds_lc = {str(k).lower(): str(k) for k in (config.get("kinds") or DEFAULT_KINDS)}
+    allowed_tracks_lc = {str(t).lower(): str(t) for t in track_names(config)}
+
+    date_val = str(parsed.get("date") or "").strip()
+    fallback_date = str(validation_payload.get("date") or "").strip()
+    if (len(date_val) != 10 or date_val[4] != "-" or date_val[7] != "-") and len(fallback_date) == 10:
+        parsed["date"] = fallback_date
+
+    raw_items = parsed.get("items")
+    if isinstance(raw_items, list):
+        dedup_items: list[Any] = []
+        seen_ids: set[str] = set()
+        for item in raw_items:
+            if not isinstance(item, dict):
+                dedup_items.append(item)
+                continue
+            cid = str(item.get("id") or "").strip()
+            if cid:
+                if cid in seen_ids:
+                    continue
+                seen_ids.add(cid)
+                item["id"] = cid
+            kind_raw = str(item.get("kind") or "").strip()
+            if kind_raw.lower() in allowed_kinds_lc:
+                item["kind"] = allowed_kinds_lc[kind_raw.lower()]
+            tracks = item.get("tracks")
+            if isinstance(tracks, list):
+                norm_tracks: list[str] = []
+                seen_t: set[str] = set()
+                for t in tracks:
+                    ts = str(t or "").strip()
+                    if not ts:
+                        continue
+                    mapped = allowed_tracks_lc.get(ts.lower(), ts)
+                    if mapped not in seen_t:
+                        seen_t.add(mapped)
+                        norm_tracks.append(mapped)
+                item["tracks"] = norm_tracks[:3]
+            dedup_items.append(item)
+        parsed["items"] = dedup_items
+
+    # Normalize top_picks (dedup, cap to top_n if over-selected)
+    raw_tp = parsed.get("top_picks")
+    tp_set: set[str] = set()
+    if isinstance(raw_tp, list):
+        norm_tp: list[str] = []
+        for tid in raw_tp:
+            ts = str(tid or "").strip()
+            if ts and ts not in tp_set:
+                tp_set.add(ts)
+                norm_tp.append(ts)
+        if top_n > 0 and len(norm_tp) > top_n:
+            norm_tp = norm_tp[:top_n]
+            tp_set = set(norm_tp)
+        parsed["top_picks"] = norm_tp
+
+    # Collect referenced evidence IDs before trimming overflow items
+    ev_protected: set[str] = set()
+    raw_trends = parsed.get("trends")
+    if isinstance(raw_trends, list):
+        item_ids_now = {
+            str(it.get("id") or "")
+            for it in (parsed.get("items") or [])
+            if isinstance(it, dict) and it.get("id")
+        }
+        for tr in raw_trends:
+            if not isinstance(tr, dict) or not isinstance(tr.get("evidence_ids"), list):
+                continue
+            uniq_ev: list[str] = []
+            for eid in tr["evidence_ids"]:
+                es = str(eid or "").strip()
+                if es and es not in uniq_ev:
+                    uniq_ev.append(es)
+            valid_ev = [es for es in uniq_ev if es in item_ids_now]
+            # Only drop stray non-item IDs when >= min_ev valid item IDs already anchor the trend.
+            if len(valid_ev) >= min_ev:
+                tr["evidence_ids"] = valid_ev
+                ev_protected.update(valid_ev)
+            else:
+                tr["evidence_ids"] = uniq_ev
+                ev_protected.update(valid_ev)
+
+    # Trim slight item overflow (> max_items) from the tail while preserving top_picks & trend evidence
+    if isinstance(parsed.get("items"), list) and max_items > 0 and len(parsed["items"]) > max_items:
+        items_list = parsed["items"]
+        protected = tp_set | ev_protected
+        idx = len(items_list) - 1
+        while len(items_list) > max_items and idx >= 0:
+            it = items_list[idx]
+            cid = str(it.get("id") or "") if isinstance(it, dict) else ""
+            if cid not in protected:
+                items_list.pop(idx)
+            idx -= 1
+
+    return parsed
 
 
 def curate_with_llm(
@@ -519,6 +646,7 @@ def curate_with_llm(
     model_used = client.model
 
     stage1_used = False
+    stage1_attempts = 0
     shortlist_ids: list[str] | None = None
     macro_signals: list[str] = []
     enriched_count = 0
@@ -526,6 +654,7 @@ def curate_with_llm(
     if use_two_stage and cand_count > trigger_n:
         stage1_used = True
         s1 = run_stage1_screening(candidates_payload, config, client, max_repair_rounds=1)
+        stage1_attempts = int(s1.get("attempts") or 1)
         shortlist_ids = s1["shortlist_ids"]
         macro_signals = s1["macro_signals"]
         total_latency += s1["latency_ms"]
@@ -549,12 +678,13 @@ def curate_with_llm(
     else:
         validation_payload = candidates_payload
 
-    messages = build_curation_messages(
+    base_messages = build_curation_messages(
         candidates_payload,
         config,
         shortlist_ids=shortlist_ids,
         macro_signals=macro_signals,
     )
+    messages = list(base_messages)
 
     initial_errors: list[ValidationIssue] = []
     last_errors: list[ValidationIssue] = []
@@ -572,6 +702,7 @@ def curate_with_llm(
 
         try:
             parsed = extract_json_object(resp.content)
+            parsed = _normalize_curated_mechanically(parsed, validation_payload, config)
             errors = validate_curated(parsed, validation_payload, config)
         except Exception as exc:
             parsed = None
@@ -598,14 +729,19 @@ def curate_with_llm(
                 raw_outputs=raw_outputs,
                 model=model_used,
                 stage1_used=stage1_used,
+                stage1_attempts=stage1_attempts,
                 stage1_shortlist_count=len(shortlist_ids) if shortlist_ids is not None else cand_count,
                 stage1_macro_signals=macro_signals,
                 enriched_count=enriched_count,
             )
 
         if attempt <= retries:
-            messages.append({"role": "assistant", "content": resp.content})
-            messages.append({"role": "user", "content": build_repair_prompt(errors)})
+            # Replace prior failed turn instead of stacking multiple failed JSON dumps into context.
+            messages = [
+                *base_messages,
+                {"role": "assistant", "content": resp.content},
+                {"role": "user", "content": build_repair_prompt(errors)},
+            ]
 
     return CurationRunResult(
         curated=last_curated,
@@ -621,6 +757,7 @@ def curate_with_llm(
         raw_outputs=raw_outputs,
         model=model_used,
         stage1_used=stage1_used,
+        stage1_attempts=stage1_attempts,
         stage1_shortlist_count=len(shortlist_ids) if shortlist_ids is not None else cand_count,
         stage1_macro_signals=macro_signals,
         enriched_count=enriched_count,
