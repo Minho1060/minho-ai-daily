@@ -153,6 +153,13 @@ def decode_html_text(raw: str) -> str:
         return ""
     cleaned = re.sub(r"<!\[CDATA\[([\s\S]*?)\]\]>", r"\1", raw)
     cleaned = html.unescape(cleaned)
+    cleaned = re.sub(r"<!--[\s\S]*?-->", " ", cleaned)
+    cleaned = re.sub(
+        r"<(script|style|noscript|svg|iframe)\b[^>]*>[\s\S]*?</\1>",
+        " ",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
     cleaned = re.sub(r"<[^>]+>", " ", cleaned)
     cleaned = html.unescape(cleaned)
     return re.sub(r"\s+", " ", cleaned).strip()

@@ -61,6 +61,7 @@ def _fetch_recent_created_api(source_cfg: dict[str, Any], target_date: str, limi
                 "url": repo_url,
                 "date": parse_iso_date(repo.get("created_at") or repo.get("pushed_at")),
                 "summary": " | ".join(summary_parts) or "New GitHub AI open-source repository",
+                "full_text": " | ".join(summary_parts) or "",
                 "heat": int(stars) if isinstance(stars, (int, float)) else None,
                 "heat_unit": "stars",
                 "author": full_name.split("/")[0],
@@ -97,8 +98,9 @@ def _fetch_via_trending_html(source_cfg: dict[str, Any], limit: int) -> list[dic
             {
                 "title": f"{repo_slug}: {desc[:90]}" if desc else repo_slug,
                 "url": repo_url,
-                "date": datetime.now(timezone.utc).isoformat(),
+                "date": None,
                 "summary": desc or "GitHub Trending open-source repository",
+                "full_text": desc,
                 "heat": stars_today,
                 "heat_unit": "stars today",
                 "author": repo_slug.split("/")[0],

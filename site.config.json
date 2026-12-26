@@ -19,6 +19,7 @@
       "id": "agent",
       "name": "Agent & Harness",
       "short_name": "Agent",
+      "description": "仅当文章核心主题是 Agent 架构、工具调度、Skills/Plugins、记忆与上下文工程、执行外框（Harness）或自主工作流时贴此标签；不要因泛泛提及 AI Agent 就贴。",
       "keywords": [
         "agent", "agents", "agentic", "harness", "mcp", "tool use", "tool-use",
         "skill", "skills", "plugin", "context engineering", "memory", "coding agent",
@@ -30,6 +31,7 @@
       "id": "eval",
       "name": "Agent Eval",
       "short_name": "Eval",
+      "description": "Agent 与大模型评测基准（Benchmark）、验证器、轨迹评估、红队安全测试、监督机制与回归评估体系。",
       "keywords": [
         "eval", "evals", "evaluation", "benchmark", "benchmarks", "swe-bench",
         "osworld", "websitebench", "grading", "verifier", "red-teaming", "oversight",
@@ -41,6 +43,7 @@
       "id": "rsi",
       "name": "RSI",
       "short_name": "RSI",
+      "description": "递归自我改进（Recursive Self-Improvement）、Agent/Harness/Prompt 自动演化与基于执行反馈的闭环自优化。",
       "keywords": [
         "rsi", "recursive self-improvement", "self-improvement", "self-improving",
         "self-evolving", "self-evolution", "meta-learning", "alphaevolve",
@@ -52,6 +55,7 @@
       "id": "training",
       "name": "Training & Post-Training",
       "short_name": "Training",
+      "description": "预训练、后训练（RLHF/RLVR/GRPO/DPO/SFT）、强化学习推理、合成数据、模型蒸馏与对齐训练方法。",
       "keywords": [
         "post-training", "rlhf", "rlvr", "grpo", "ppo", "dpo", "sft",
         "reinforcement learning", "reasoning", "distillation", "synthetic data",
@@ -63,6 +67,7 @@
       "id": "infra",
       "name": "AI Infra",
       "short_name": "Infra",
+      "description": "推理与训练底层系统：KV Cache、量化、算子/Kernel、分布式调度、吞吐与显存优化、AI 网关及硬件架构。",
       "keywords": [
         "vllm", "sglang", "tensorrt", "kv cache", "kv-cache", "quantization",
         "fp8", "fp4", "kernel", "triton", "cuda", "flashattention", "inference",
@@ -74,6 +79,7 @@
       "id": "diffusion",
       "name": "Diffusion & Multimodal",
       "short_name": "Diffusion",
+      "description": "扩散模型/流匹配/少步蒸馏、图像与视频生成复原、多模态 VLM/VLA、世界模型与空间智能。",
       "keywords": [
         "diffusion", "flow matching", "consistency model", "one-step", "few-step",
         "image restoration", "super-resolution", "face restoration", "dit",
@@ -85,6 +91,7 @@
       "id": "humanities",
       "name": "人文思考",
       "short_name": "人文思考",
+      "description": "AI 时代的哲学伦理、个体认知与职业演进、组织管理变化、工程品位、社会治理与深度人文随笔。",
       "keywords": [
         "philosophy", "society", "human", "culture", "ethics", "labor", "career",
         "education", "cognition", "psychology", "regulation", "governance", "craft",
@@ -96,6 +103,7 @@
       "id": "frontier",
       "name": "Frontier",
       "short_name": "Frontier",
+      "description": "头部实验室与开源社区的基础模型发布、旗舰权重更新、技术路线与 AI 行业前沿动向（不作无关联杂项的兜底桶）。",
       "keywords": [
         "openai", "anthropic", "deepmind", "gemini", "claude", "gpt", "deepseek",
         "qwen", "llama", "mistral", "open-source", "open weights", "foundation model",
@@ -303,19 +311,16 @@
           "fallback_urls": [
             "https://wechat2rss.bestblogs.dev/feed/1e0ac39f8952b2e7f0807313cf2633d25078a171.xml"
           ],
-          "default_tracks": ["AI Infra", "Agent & Harness"],
           "enabled": true
         },
         {
           "name": "阿里技术",
           "feed_url": "https://wechat2rss.bestblogs.dev/feed/6535a444e9651fecae3383363be7589acdebe2b6.xml",
-          "default_tracks": ["AI Infra", "Training & Post-Training"],
           "enabled": true
         },
         {
           "name": "海外独角兽",
           "feed_url": "https://wechat2rss.bestblogs.dev/feed/7200d3a5e976d231deb1e40ad33745c0e649b029.xml",
-          "default_tracks": ["Frontier", "人文思考"],
           "enabled": true
         },
         {
@@ -323,7 +328,6 @@
           "feed_url": "",
           "feed_id": "MP_WXS_3077513391",
           "format": "atom",
-          "default_tracks": ["Frontier", "人文思考"],
           "enabled": true,
           "note": "通过自建 we-mp-rss (weread_mp) 拉取，服务地址由环境变量 WECHAT_RSS_BASE_URL 提供"
         }
@@ -341,26 +345,47 @@
       "买一送一"
     ],
     "freshness_half_life_hours": 36.0,
+    "freshness_half_life_by_tier": {
+      "official": 96.0,
+      "engineering": 96.0
+    },
+    "missing_heat_baseline": 0.45,
     "cross_day_lookback_days": 4,
     "cross_day_penalty": 0.35,
-    "candidate_pool_max": 80,
-    "min_candidates_by_tier": {
-      "media": 10
-    },
+    "candidate_pool_max": 250,
+    "max_candidates_per_source": 25,
+    "min_candidates_by_tier": {},
     "title_jaccard_threshold": 0.45
   },
   "curation": {
     "min_items": 15,
     "max_items": 35,
-    "min_items_by_tier": {
-      "media": 3
-    },
+    "min_items_by_tier": {},
+    "two_stage": true,
+    "stage1_min_trigger": 45,
+    "stage1_shortlist_min": 35,
+    "stage1_shortlist_max": 45,
+    "enrich_enabled": true,
+    "enrich_min_chars": 400,
+    "enrich_max_chars": 1600,
     "top_picks_count": 4,
     "min_top_pick_tracks": 2,
     "min_trends": 3,
     "max_trends": 5,
     "min_evidence_per_trend": 2,
     "max_repair_rounds": 2,
+    "editorial_preferences": {
+      "prefer": [
+        "有一手代码仓库、开源权重、论文评测数字、官方技术报告或带实测数据的一线工程复盘",
+        "揭示系统架构权衡、失败教训、成本或延迟边界以及反直觉实证结论的深度技术文章",
+        "有独立判断与长期视角的人文、认知与组织演进思考"
+      ],
+      "deprioritize": [
+        "仅做薄层封装或提示词包装的套壳 GitHub 小工具（缺乏实质架构或实测增量）",
+        "缺乏技术细节与基准数据的产品公关通稿、融资快讯或纯预告",
+        "对已报道英文原源的纯二手编译或情绪化转述（无新增实测或深度拆解）"
+      ]
+    },
     "banned_cliches": [
       "意义重大",
       "里程碑式",

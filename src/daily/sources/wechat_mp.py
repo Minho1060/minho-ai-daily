@@ -34,7 +34,6 @@ def _parse_json_feed(raw_text: str, account: dict[str, Any], source_cfg: dict[st
         raise ValueError("JSON feed missing 'items' array")
 
     acct_name = str(account.get("name") or "公众号").strip()
-    default_tracks = [str(t) for t in (account.get("default_tracks") or []) if str(t).strip()]
     rows: list[dict[str, Any]] = []
     for idx, item in enumerate(items[:max_items], 1):
         if not isinstance(item, dict):
@@ -43,17 +42,21 @@ def _parse_json_feed(raw_text: str, account: dict[str, Any], source_cfg: dict[st
         link = normalize_url(item.get("url") or item.get("external_url") or item.get("id"))
         if not title or not link:
             continue
-        summary = clean_summary(
-            str(item.get("summary") or item.get("content_text") or item.get("content_html") or ""),
-            240,
-        )
+        raw_parts = [
+            clean_summary(str(item.get(k) or ""), 1800)
+            for k in ("content_text", "content_html", "summary")
+            if item.get(k)
+        ]
+        full_text = max(raw_parts, key=len, default="")
+        short_lead = clean_summary(str(item.get("summary") or ""), 240) or clean_summary(full_text, 240)
         pub_date = parse_iso_date(item.get("date_published") or item.get("date_modified"))
         rows.append(
             {
                 "title": title,
                 "url": link,
                 "date": pub_date,
-                "summary": summary,
+                "summary": short_lead,
+                "full_text": full_text,
                 "heat": None,
                 "heat_unit": "",
                 "author": acct_name,
@@ -61,8 +64,7 @@ def _parse_json_feed(raw_text: str, account: dict[str, Any], source_cfg: dict[st
                 "source_id": f"{source_cfg['id']}:{acct_name}",
                 "source_name": f"公众号 · {acct_name}",
                 "tier": source_cfg.get("tier", "media"),
-                "entity_keys": extract_entity_keys(link, f"{title} {summary}"),
-                "default_tracks": default_tracks,
+                "entity_keys": extract_entity_keys(link, f"{title} {full_text[:1000]}"),
             }
         )
     return rows
@@ -115,11 +117,8 @@ def fetch_wechat_mp(source_cfg: dict[str, Any], target_date: str) -> tuple[list[
                         "max_items": max_per_acct,
                     }
                     rows = parse_rss_or_atom(raw_text, url, sub_cfg)
-                    default_tracks = [str(t) for t in (acct.get("default_tracks") or []) if str(t).strip()]
                     for r in rows:
                         r["author"] = r.get("author") or acct_name
-                        if default_tracks:
-                            r["default_tracks"] = default_tracks
                 if rows:
                     fetched_rows = rows
                     last_exc = None

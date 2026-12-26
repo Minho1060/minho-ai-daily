@@ -148,6 +148,28 @@ def apply_tier_floors(
     return [ranked[i] for i in selected_idx]
 
 
+def apply_source_cap(
+    ranked: list[dict[str, Any]],
+    limit: int,
+    max_per_source: int,
+) -> list[dict[str, Any]]:
+    """Cap per-source representation when truncating a larger ranked list down to `limit`."""
+    if limit <= 0 or not ranked or max_per_source <= 0 or len(ranked) <= limit:
+        return ranked
+
+    primary: list[dict[str, Any]] = []
+    overflow: list[dict[str, Any]] = []
+    counts: dict[str, int] = {}
+    for item in ranked:
+        sid = str(item.get("primary_source_id") or item.get("primary_source") or "unknown")
+        if counts.get(sid, 0) < max_per_source:
+            counts[sid] = counts.get(sid, 0) + 1
+            primary.append(item)
+        else:
+            overflow.append(item)
+    return primary + overflow
+
+
 def cluster_and_rank(
     raw_entries: list[dict[str, Any]],
     config: dict[str, Any],
@@ -158,10 +180,17 @@ def cluster_and_rank(
     ranking_cfg = config.get("ranking") or {}
     blocked_words = [str(w).strip().lower() for w in (ranking_cfg.get("blocked_words") or []) if str(w).strip()]
     half_life = float(ranking_cfg.get("freshness_half_life_hours", 36.0))
+    half_life_by_tier = {
+        str(k): float(v)
+        for k, v in (ranking_cfg.get("freshness_half_life_by_tier") or {}).items()
+        if str(k).strip() and float(v) > 0
+    }
+    missing_heat_baseline = float(ranking_cfg.get("missing_heat_baseline", 0.45))
     lookback_days = int(ranking_cfg.get("cross_day_lookback_days", 4))
     cross_day_penalty = float(ranking_cfg.get("cross_day_penalty", 0.35))
     jaccard_threshold = float(ranking_cfg.get("title_jaccard_threshold", 0.45))
-    pool_max = int(ranking_cfg.get("candidate_pool_max", 80))
+    pool_max = int(ranking_cfg.get("candidate_pool_max", 250))
+    max_per_source = int(ranking_cfg.get("max_candidates_per_source", 0))
 
     visible: list[dict[str, Any]] = []
     blocked_count = 0
@@ -186,15 +215,12 @@ def cluster_and_rank(
     ranked: list[dict[str, Any]] = []
     for cl in clusters:
         matched_tracks, rel = match_tracks(cl["title"], cl["summary"], tracks_cfg)
-        for dt in cl.pop("default_tracks", None) or []:
-            if dt not in matched_tracks:
-                matched_tracks.insert(0, dt)
-                rel = max(rel, 0.75)
-        matched_tracks = matched_tracks[:3]
         if not matched_tracks:
             matched_tracks = ["Frontier"]
-        fresh = freshness_score(cl.get("date"), ts, half_life_hours=half_life)
-        heat = float(cl.pop("max_norm_heat", 0.0))
+        tier_hl = half_life_by_tier.get(str(cl.get("tier") or ""), half_life)
+        fresh = freshness_score(cl.get("date"), ts, half_life_hours=tier_hl)
+        raw_heat = cl.pop("max_norm_heat", None)
+        heat = float(raw_heat) if raw_heat is not None else missing_heat_baseline
         resonance_count = int(cl.get("resonance_count", 1))
         resonance_bonus = min(0.27, 0.09 * (resonance_count - 1))
         penalty = cross_day_penalty if cl.get("seen_recently") else 0.0
@@ -213,8 +239,9 @@ def cluster_and_rank(
         ranked.append(cl)
 
     ranked.sort(key=lambda c: (c["score"], c["resonance_count"]), reverse=True)
+    capped = apply_source_cap(ranked, pool_max, max_per_source)
     min_by_tier = ranking_cfg.get("min_candidates_by_tier") or {}
-    candidates = apply_tier_floors(ranked, pool_max, min_by_tier)
+    candidates = apply_tier_floors(capped, pool_max, min_by_tier)
     for idx, c in enumerate(candidates, 1):
         c["id"] = f"E{idx:03d}"
 
@@ -229,34 +256,90 @@ def cluster_and_rank(
     return candidates, stats
 
 
-def format_candidates_for_agent(candidates_payload: dict[str, Any]) -> str:
+def _format_source_meta(c: dict[str, Any]) -> str:
+    srcs = " / ".join(
+        f"{s['name']}" + (f"({s['heat']} {s['heat_unit']})" if s.get("heat") else "")
+        for s in (c.get("sources") or [])[:4]
+    )
+    flags: list[str] = []
+    tier_str = str(c.get("tier") or "")
+    if tier_str:
+        flags.append(f"档位:{tier_str}")
+    if srcs:
+        flags.append(f"来源:{srcs}")
+    date_str = str(c.get("date") or "")[:10]
+    if date_str:
+        flags.append(f"日期:{date_str}")
+    if c.get("resonance_count", 1) >= 2:
+        flags.append(f"{c['resonance_count']}源共振")
+    if c.get("seen_recently"):
+        flags.append("近几日已报道")
+    if c.get("entity_keys"):
+        flags.append(",".join(c["entity_keys"][:2]))
+    return " | ".join(flags)
+
+
+def format_candidates_for_stage1(candidates_payload: dict[str, Any]) -> str:
+    """Compact full-pool index (titles + metadata, no URLs, no rule track anchoring) for Stage 1 screening."""
     date_str = candidates_payload.get("date", "")
     candidates = candidates_payload.get("candidates") or []
     lines = [
-        f"# {date_str} 候选事件池（共 {len(candidates)} 条，按相关度、时效、热度与跨源共振排序）",
+        f"# {date_str} 当日全量去重事件索引（共 {len(candidates)} 条）",
         "",
-        "注意：候选摘要刻意省略原始 URL。策展输出只需引用短 ID（如 E001），构建器会按 ID 确定性回填链接与热度。",
+        "说明：列表包含当日去重后的全部候选事件标题与信源元数据（不含 URL，也不预设分类标签）。请通览全盘后挑出最值得深读精编的候选 ID，并概括宏观信号。",
         "",
     ]
     for c in candidates:
-        srcs = " / ".join(
-            f"{s['name']}" + (f"({s['heat']} {s['heat_unit']})" if s.get("heat") else "")
-            for s in (c.get("sources") or [])[:4]
-        )
-        flags: list[str] = []
-        if c.get("resonance_count", 1) >= 2:
-            flags.append(f"{c['resonance_count']}源共振")
-        if c.get("seen_recently"):
-            flags.append("近几日已报道")
-        if c.get("entity_keys"):
-            flags.append(",".join(c["entity_keys"][:2]))
-        tracks_str = ", ".join(c.get("suggested_tracks") or [])
-        tier_str = str(c.get("tier") or "")
-        meta = " | ".join(
-            [p for p in [f"主线:{tracks_str}", f"档位:{tier_str}" if tier_str else "", f"来源:{srcs}", *flags] if p]
-        )
-        summary = c.get("summary") or "（无摘要，请仅基于标题事实概括，严禁编造数字）"
-        lines.append(f"- **{c['id']}** [{c.get('suggested_kind', 'Industry')}] ({meta})")
-        lines.append(f"  标题: {c['title']}")
-        lines.append(f"  摘要: {summary}")
+        meta = _format_source_meta(c)
+        lines.append(f"- **{c['id']}** ({meta}) :: {c['title']}")
     return "\n".join(lines) + "\n"
+
+
+def format_candidates_for_stage2(
+    candidates_payload: dict[str, Any],
+    shortlist_ids: list[str] | None = None,
+    macro_signals: list[str] | None = None,
+    max_text_chars: int = 1600,
+) -> str:
+    """Rich deep-text digest for Stage 2 curation (no URLs, no rule track/kind anchoring)."""
+    date_str = candidates_payload.get("date", "")
+    all_candidates = candidates_payload.get("candidates") or []
+    if shortlist_ids is not None:
+        by_id = {str(c.get("id") or ""): c for c in all_candidates}
+        selected = [by_id[cid] for cid in shortlist_ids if cid in by_id]
+    else:
+        selected = list(all_candidates)
+
+    lines = [
+        f"# {date_str} 入围深读候选池（共 {len(selected)} 条，来自当日全量 {len(all_candidates)} 个去重事件簇）",
+        "",
+        "注意：候选材料刻意省略原始 URL 与规则预分类标签。请仅依据以下真实内容独立判断分类、撰写摘要并引用短 ID（如 E001），严禁编造数字。",
+        "",
+    ]
+
+    clean_signals = [str(s).strip() for s in (macro_signals or []) if str(s).strip()]
+    if clean_signals:
+        lines.append("## 当日全盘宏观扫描信号（来自 Stage 1 全量事件通览，供跨事件趋势判断参考）")
+        for sig in clean_signals:
+            lines.append(f"- {sig}")
+        lines.append("")
+
+    lines.append("## 入围候选详情")
+    for c in selected:
+        meta = _format_source_meta(c)
+        body = str(c.get("enriched_text") or c.get("full_text") or c.get("summary") or "").strip()
+        if max_text_chars > 0 and len(body) > max_text_chars:
+            body = body[:max_text_chars].rstrip("，、,. ") + "…"
+        if not body:
+            body = "（无正文摘要，请仅基于标题事实概括，严禁编造数字）"
+        lines.append(f"- **{c['id']}** ({meta})")
+        lines.append(f"  标题: {c['title']}")
+        lines.append(f"  正文摘录: {body}")
+    return "\n".join(lines) + "\n"
+
+
+def format_candidates_for_agent(candidates_payload: dict[str, Any]) -> str:
+    """Format candidates for local agent curation (de-anchored, prefers rich text when compact)."""
+    candidates = candidates_payload.get("candidates") or []
+    max_chars = 1200 if len(candidates) <= 60 else 360
+    return format_candidates_for_stage2(candidates_payload, shortlist_ids=None, macro_signals=None, max_text_chars=max_chars)

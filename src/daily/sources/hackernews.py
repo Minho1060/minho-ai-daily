@@ -47,6 +47,8 @@ def fetch_hackernews(source_cfg: dict[str, Any], target_date: str) -> tuple[list
                 "url": target_url,
                 "date": parse_iso_date(hit.get("created_at")),
                 "summary": summary,
+                "full_text": "",
+                "hn_id": oid,
                 "heat": int(pts) if isinstance(pts, (int, float)) else None,
                 "heat_unit": "pts",
                 "author": str(hit.get("author") or ""),

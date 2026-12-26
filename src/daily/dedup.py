@@ -98,12 +98,12 @@ def load_recent_history(
     return recent_keys, recent_urls
 
 
-def normalize_source_heats(entries: list[dict[str, Any]]) -> list[float]:
+def normalize_source_heats(entries: list[dict[str, Any]]) -> list[float | None]:
     by_source: dict[str, list[int]] = {}
     for idx, entry in enumerate(entries):
         by_source.setdefault(str(entry.get("source_id") or "unknown"), []).append(idx)
 
-    norm_heats = [0.0] * len(entries)
+    norm_heats: list[float | None] = [None] * len(entries)
     for indices in by_source.values():
         logs: list[float | None] = []
         for idx in indices:
@@ -216,11 +216,12 @@ def deduplicate_entries(
         scored_members = []
         for idx in member_indices:
             m = entries[idx]
+            nh = norm_heats[idx]
             scored_members.append(
                 (
                     1 if len(str(m.get("summary") or "")) >= 30 else 0,
                     TIER_PRIORITY.get(str(m.get("tier") or "media"), 1),
-                    norm_heats[idx],
+                    nh if nh is not None else 0.0,
                     -int(m.get("rank") or 99),
                     idx,
                 )
@@ -232,17 +233,15 @@ def deduplicate_entries(
         seen_sources: dict[str, dict[str, Any]] = {}
         merged_entities: set[str] = set()
         merged_urls: set[str] = set()
-        merged_default_tracks: list[str] = []
+        hn_id = ""
 
         for _, _, _, _, idx in scored_members:
             m = entries[idx]
             merged_entities.update(entity_sets[idx])
             if norm_urls[idx]:
                 merged_urls.add(norm_urls[idx])
-            for dt in m.get("default_tracks") or []:
-                dts = str(dt).strip()
-                if dts and dts not in merged_default_tracks:
-                    merged_default_tracks.append(dts)
+            if not hn_id and m.get("hn_id"):
+                hn_id = str(m.get("hn_id") or "").strip()
             sname = str(m.get("source_name") or m.get("source_id") or "Unknown")
             if sname not in seen_sources:
                 seen_sources[sname] = {
@@ -259,24 +258,36 @@ def deduplicate_entries(
             key=len,
             default="",
         )
-        max_norm_heat = max(norm_heats[i] for i in member_indices)
+        best_full_text = max(
+            (str(entries[i].get("full_text") or entries[i].get("summary") or "") for i in member_indices),
+            key=len,
+            default="",
+        )
+        known_heats = [norm_heats[i] for i in member_indices if norm_heats[i] is not None]
+        max_norm_heat: float | None = max(known_heats) if known_heats else None
+        best_date = rep.get("date") or next(
+            (entries[i].get("date") for i in member_indices if entries[i].get("date")),
+            None,
+        )
         seen_recently = bool((merged_entities & recent_keys) or (merged_urls & recent_url_set))
 
-        clusters.append(
-            {
-                "title": str(rep.get("title") or "").strip(),
-                "summary": best_summary,
-                "primary_url": norm_urls[rep_idx] or str(rep.get("url") or ""),
-                "primary_source": str(rep.get("source_name") or rep.get("source_id") or ""),
-                "tier": str(rep.get("tier") or "media"),
-                "author": str(rep.get("author") or ""),
-                "date": rep.get("date"),
-                "resonance_count": len(seen_sources),
-                "sources": list(seen_sources.values()),
-                "entity_keys": sorted(merged_entities),
-                "default_tracks": merged_default_tracks,
-                "max_norm_heat": max_norm_heat,
-                "seen_recently": seen_recently,
-            }
-        )
+        cluster: dict[str, Any] = {
+            "title": str(rep.get("title") or "").strip(),
+            "summary": best_summary,
+            "full_text": best_full_text,
+            "primary_url": norm_urls[rep_idx] or str(rep.get("url") or ""),
+            "primary_source": str(rep.get("source_name") or rep.get("source_id") or ""),
+            "primary_source_id": str(rep.get("source_id") or ""),
+            "tier": str(rep.get("tier") or "media"),
+            "author": str(rep.get("author") or ""),
+            "date": best_date,
+            "resonance_count": len(seen_sources),
+            "sources": list(seen_sources.values()),
+            "entity_keys": sorted(merged_entities),
+            "max_norm_heat": max_norm_heat,
+            "seen_recently": seen_recently,
+        }
+        if hn_id:
+            cluster["hn_id"] = hn_id
+        clusters.append(cluster)
     return clusters

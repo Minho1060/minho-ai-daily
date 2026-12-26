@@ -32,7 +32,9 @@ def fetch_arxiv(source_cfg: dict[str, Any], target_date: str) -> tuple[list[dict
         link = normalize_url(raw_id)
         if not title or not link:
             continue
-        summary = clean_summary(entry.findtext("atom:summary", "", ATOM_NS), 260)
+        raw_summary = entry.findtext("atom:summary", "", ATOM_NS) or ""
+        summary = clean_summary(raw_summary, 260)
+        full_text = clean_summary(raw_summary, 1800)
         published = parse_iso_date(entry.findtext("atom:published", "", ATOM_NS))
 
         authors = [
@@ -40,7 +42,7 @@ def fetch_arxiv(source_cfg: dict[str, Any], target_date: str) -> tuple[list[dict
             for a in entry.findall("atom:author", ATOM_NS)[:3]
         ]
         author_str = ", ".join(a for a in authors if a)
-        entity_keys = extract_entity_keys(link, summary)
+        entity_keys = extract_entity_keys(link, full_text)
 
         rows.append(
             {
@@ -48,6 +50,7 @@ def fetch_arxiv(source_cfg: dict[str, Any], target_date: str) -> tuple[list[dict
                 "url": link,
                 "date": published,
                 "summary": summary,
+                "full_text": full_text,
                 "heat": None,
                 "heat_unit": "",
                 "author": author_str,

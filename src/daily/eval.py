@@ -34,7 +34,27 @@ class ScriptedMockClient:
 
 
 def _build_mock_profiles(candidates_payload: dict[str, Any], config: dict[str, Any]) -> list[tuple[str, ChatClient]]:
-    clean = heuristic_curate(candidates_payload, config)
+    cur_cfg = config.get("curation") or {}
+    cands = candidates_payload.get("candidates") or []
+    use_s1 = bool(cur_cfg.get("two_stage", True)) and len(cands) > int(cur_cfg.get("stage1_min_trigger", 45))
+
+    s1_prefix: list[str] = []
+    stage2_payload = candidates_payload
+    if use_s1:
+        short_max = min(int(cur_cfg.get("stage1_shortlist_max", 45)), len(cands))
+        short_ids = [str(c["id"]) for c in cands[:short_max] if c.get("id")]
+        s1_json = json.dumps(
+            {
+                "shortlist_ids": short_ids,
+                "macro_signals": ["Mock Stage 1 宏观信号：Agent Harness 与底层推理优化并行推进。"],
+            },
+            ensure_ascii=False,
+        )
+        s1_prefix = [s1_json]
+        id_set = set(short_ids)
+        stage2_payload = {**candidates_payload, "candidates": [c for c in cands if c.get("id") in id_set]}
+
+    clean = heuristic_curate(stage2_payload, config)
     clean_json = json.dumps(clean, ensure_ascii=False)
 
     # Profile 2: First attempt injects a banned cliché + a hallucinated ID (E999); second attempt repairs both.
@@ -48,9 +68,12 @@ def _build_mock_profiles(candidates_payload: dict[str, Any], config: dict[str, A
     broken_json = "{not valid json"
 
     return [
-        ("mock-clean-pass", ScriptedMockClient("mock-clean-pass", [clean_json])),
-        ("mock-repair-loop", ScriptedMockClient("mock-repair-loop", [flawed_json, clean_json])),
-        ("mock-unrecoverable", ScriptedMockClient("mock-unrecoverable", [broken_json, broken_json, broken_json])),
+        ("mock-clean-pass", ScriptedMockClient("mock-clean-pass", [*s1_prefix, clean_json])),
+        ("mock-repair-loop", ScriptedMockClient("mock-repair-loop", [*s1_prefix, flawed_json, clean_json])),
+        (
+            "mock-unrecoverable",
+            ScriptedMockClient("mock-unrecoverable", [*s1_prefix, broken_json, broken_json, broken_json]),
+        ),
     ]
 
 

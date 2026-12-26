@@ -23,7 +23,8 @@ def _parse_with_etree(xml_text: str, base_url: str, source_cfg: dict[str, Any], 
     for idx, elem in enumerate(entries[:max_items], 1):
         title = ""
         link = None
-        summary = ""
+        summary_lead = ""
+        body_candidates: list[str] = []
         pub_date = None
         author = ""
 
@@ -39,8 +40,12 @@ def _parse_with_etree(xml_text: str, base_url: str, source_cfg: dict[str, Any], 
                     link = normalize_url(href, base_url)
                 elif text:
                     link = normalize_url(text, base_url)
-            elif tag in ("description", "summary", "encoded", "content") and not summary and text:
-                summary = clean_summary(text, 240)
+            elif tag in ("description", "summary", "encoded", "content") and text:
+                cleaned = clean_summary(text, 1800)
+                if cleaned:
+                    body_candidates.append(cleaned)
+                    if tag in ("description", "summary") and not summary_lead:
+                        summary_lead = cleaned
             elif tag in ("pubdate", "published", "updated", "date") and not pub_date and text:
                 pub_date = parse_iso_date(text)
             elif tag in ("author", "creator") and not author:
@@ -49,12 +54,15 @@ def _parse_with_etree(xml_text: str, base_url: str, source_cfg: dict[str, Any], 
 
         if not title or not link:
             continue
+        full_text = max(body_candidates, key=len, default="")
+        summary = clean_summary(summary_lead or full_text, 240)
         rows.append(
             {
                 "title": title,
                 "url": link,
                 "date": pub_date,
                 "summary": summary,
+                "full_text": full_text,
                 "heat": None,
                 "heat_unit": "",
                 "author": author,
@@ -62,7 +70,7 @@ def _parse_with_etree(xml_text: str, base_url: str, source_cfg: dict[str, Any], 
                 "source_id": source_cfg["id"],
                 "source_name": source_cfg["name"],
                 "tier": source_cfg.get("tier", "media"),
-                "entity_keys": extract_entity_keys(link, f"{title} {summary}"),
+                "entity_keys": extract_entity_keys(link, f"{title} {full_text[:1000]}"),
             }
         )
     return rows
@@ -86,12 +94,18 @@ def _parse_with_regex(xml_text: str, base_url: str, source_cfg: dict[str, Any], 
         if not title or not link:
             continue
 
-        summary = ""
+        summary_lead = ""
+        body_candidates: list[str] = []
         for stag in ("description", "summary", "content:encoded", "content"):
             m_sum = re.search(rf"<{stag}\b[^>]*>([\s\S]*?)</{stag}>", block, re.IGNORECASE)
             if m_sum and m_sum.group(1).strip():
-                summary = clean_summary(m_sum.group(1), 240)
-                break
+                cleaned = clean_summary(m_sum.group(1), 1800)
+                if cleaned:
+                    body_candidates.append(cleaned)
+                    if stag in ("description", "summary") and not summary_lead:
+                        summary_lead = cleaned
+        full_text = max(body_candidates, key=len, default="")
+        summary = clean_summary(summary_lead or full_text, 240)
 
         pub_date = None
         for dtag in ("pubDate", "published", "updated", "dc:date"):
@@ -107,6 +121,7 @@ def _parse_with_regex(xml_text: str, base_url: str, source_cfg: dict[str, Any], 
                 "url": link,
                 "date": pub_date,
                 "summary": summary,
+                "full_text": full_text,
                 "heat": None,
                 "heat_unit": "",
                 "author": "",
@@ -114,7 +129,7 @@ def _parse_with_regex(xml_text: str, base_url: str, source_cfg: dict[str, Any], 
                 "source_id": source_cfg["id"],
                 "source_name": source_cfg["name"],
                 "tier": source_cfg.get("tier", "media"),
-                "entity_keys": extract_entity_keys(link, f"{title} {summary}"),
+                "entity_keys": extract_entity_keys(link, f"{title} {full_text[:1000]}"),
             }
         )
     return rows

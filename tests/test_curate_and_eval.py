@@ -12,8 +12,9 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from daily.config import load_config  # noqa: E402
-from daily.curate import curate_with_llm, heuristic_curate  # noqa: E402
+from daily.curate import build_curation_messages, curate_with_llm, heuristic_curate  # noqa: E402
 from daily.eval import ScriptedMockClient, render_eval_markdown, run_eval_suite  # noqa: E402
+from daily.rank import format_candidates_for_stage1, format_candidates_for_stage2  # noqa: E402
 from daily.validate import validate_curated  # noqa: E402
 
 
@@ -154,6 +155,185 @@ class TestCurateAndEval(unittest.TestCase):
             self.assertTrue((out_dir / "eval_report.md").exists())
             md = render_eval_markdown(report)
             self.assertIn("| `mock-repair-loop` |", md)
+
+    def test_prompts_are_deanchored_and_include_track_guide_and_preferences(self) -> None:
+        s1_digest = format_candidates_for_stage1(self.candidates)
+        s2_digest = format_candidates_for_stage2(
+            self.candidates,
+            shortlist_ids=["E001", "E002"],
+            macro_signals=["全盘宏观信号：Agent Harness 与 Eval 密集发布（E001、E002）。"],
+        )
+        # Neither stage should leak rule-guessed tracks/kinds or raw URLs
+        self.assertNotIn("主线:", s1_digest)
+        self.assertNotIn("主线:", s2_digest)
+        self.assertNotIn("https://", s1_digest)
+        self.assertNotIn("https://", s2_digest)
+        self.assertIn("全盘宏观信号", s2_digest)
+
+        msgs = build_curation_messages(
+            self.candidates,
+            self.config,
+            shortlist_ids=["E001", "E002"],
+            macro_signals=["全盘宏观信号：Agent Harness 与 Eval 密集发布。"],
+        )
+        sys_prompt = msgs[0]["content"]
+        self.assertIn("各主线边界定义", sys_prompt)
+        self.assertIn("编辑品位偏好", sys_prompt)
+        self.assertIn("Frontier", sys_prompt)
+
+    def test_two_stage_curation_shortlists_enriches_and_validates_against_shortlist(self) -> None:
+        # Build a 55-item candidate pool (> stage1_min_trigger=45)
+        tracks_cycle = [
+            ["Agent & Harness"],
+            ["AI Infra"],
+            ["Training & Post-Training"],
+            ["Diffusion & Multimodal"],
+            ["Frontier"],
+        ]
+        large_cands = []
+        for idx in range(1, 56):
+            cid = f"E{idx:03d}"
+            large_cands.append(
+                {
+                    "id": cid,
+                    "title": f"Technical Engineering Milestone #{idx}: Concrete Benchmark Update",
+                    "summary": f"Short summary for item #{idx}.",
+                    "full_text": "",
+                    "primary_url": f"https://example.com/item-{idx}",
+                    "primary_source": "Official Blog" if idx % 2 == 0 else "arXiv",
+                    "tier": "official" if idx % 2 == 0 else "papers",
+                    "author": "Author",
+                    "date": "2026-12-26T08:00:00+00:00",
+                    "resonance_count": 1,
+                    "sources": [
+                        {
+                            "source_id": "src-a",
+                            "name": "Official Blog" if idx % 2 == 0 else "arXiv",
+                            "url": f"https://example.com/item-{idx}",
+                            "heat": None,
+                            "heat_unit": "",
+                            "tier": "official" if idx % 2 == 0 else "papers",
+                        }
+                    ],
+                    "entity_keys": [],
+                    "seen_recently": False,
+                    "suggested_tracks": tracks_cycle[idx % len(tracks_cycle)],
+                    "suggested_kind": "Paper",
+                    "score": round(0.95 - idx * 0.005, 4),
+                }
+            )
+        payload = {
+            "schema_version": "1.0",
+            "date": "2026-12-26",
+            "update_time": "2026-12-26 09:00:00",
+            "stats": {"raw_articles": 60, "unique_clusters": 55, "candidate_count": 55},
+            "sources": [],
+            "candidates": large_cands,
+        }
+
+        shortlist_ids = [f"E{i:03d}" for i in range(1, 37)]
+        s1_response = json.dumps(
+            {
+                "shortlist_ids": shortlist_ids,
+                "macro_signals": [
+                    "当日全量 55 条事件显示 Agent Harness 与底层推理系统并行演进（E001、E002）。",
+                    "多模态与后训练方向持续降低算力门槛（E003、E004）。",
+                ],
+            },
+            ensure_ascii=False,
+        )
+
+        enriched_seen_ids: list[str] = []
+
+        def fake_enrich(p: dict, target_ids: list[str]) -> dict[str, int]:
+            enriched_seen_ids.extend(target_ids)
+            id_set = set(target_ids)
+            cnt = 0
+            for c in p["candidates"]:
+                if c["id"] in id_set:
+                    c["enriched_text"] = f"ENRICHED_MARKER_{c['id']}: Deep technical details with benchmarks and code."
+                    cnt += 1
+            return {"target_count": len(target_ids), "already_rich": 0, "attempted": cnt, "enriched": cnt, "unchanged": 0}
+
+        short_payload = {**payload, "candidates": [c for c in large_cands if c["id"] in set(shortlist_ids)]}
+        valid_s2 = heuristic_curate(short_payload, self.config)
+        # First Stage 2 attempt cites E055 (outside shortlist!) -> must be rejected by Stage 2 gate and repaired!
+        bad_s2 = json.loads(json.dumps(valid_s2))
+        bad_s2["items"][0]["id"] = "E055"
+        if bad_s2["top_picks"][0] == valid_s2["items"][0]["id"]:
+            bad_s2["top_picks"][0] = "E055"
+
+        captured_prompts: list[str] = []
+
+        class RecordingMockClient(ScriptedMockClient):
+            def chat(self, messages):
+                captured_prompts.append(messages[-1]["content"])
+                return super().chat(messages)
+
+        client = RecordingMockClient(
+            "mock-two-stage",
+            [
+                s1_response,
+                json.dumps(bad_s2, ensure_ascii=False),
+                json.dumps(valid_s2, ensure_ascii=False),
+            ],
+        )
+
+        res = curate_with_llm(payload, self.config, client, enrich_fn=fake_enrich)
+        self.assertTrue(res.stage1_used)
+        self.assertEqual(res.stage1_shortlist_count, 36)
+        self.assertEqual(res.enriched_count, 36)
+        self.assertEqual(enriched_seen_ids, shortlist_ids)
+        self.assertFalse(res.first_pass_ok)
+        self.assertTrue(res.final_ok)
+        self.assertIn("HALLUCINATED_ID", {e.code for e in res.initial_errors})
+        # Stage 2 prompt received enriched text and Stage 1 macro signals, and excluded non-shortlisted E055
+        stage2_user_prompt = captured_prompts[1]
+        self.assertIn("ENRICHED_MARKER_E001", stage2_user_prompt)
+        self.assertIn("当日全量 55 条事件显示", stage2_user_prompt)
+        self.assertNotIn("ENRICHED_MARKER_E055", stage2_user_prompt)
+
+    def test_stage1_broken_json_falls_back_cleanly_to_preranked_shortlist(self) -> None:
+        tracks_cycle = [
+            ["Agent & Harness"],
+            ["AI Infra"],
+            ["Training & Post-Training"],
+            ["Diffusion & Multimodal"],
+        ]
+        large_cands = []
+        for idx in range(1, 51):
+            large_cands.append(
+                {
+                    "id": f"E{idx:03d}",
+                    "title": f"Agent Engineering Paper #{idx}",
+                    "summary": f"Benchmark paper summary #{idx} with concrete results.",
+                    "primary_url": f"https://example.com/p/{idx}",
+                    "primary_source": "arXiv",
+                    "tier": "papers",
+                    "author": "Author",
+                    "date": "2026-12-26T08:00:00+00:00",
+                    "resonance_count": 1,
+                    "sources": [{"source_id": "arxiv", "name": "arXiv", "url": f"https://example.com/p/{idx}", "heat": None, "heat_unit": "", "tier": "papers"}],
+                    "entity_keys": [],
+                    "seen_recently": False,
+                    "suggested_tracks": tracks_cycle[idx % len(tracks_cycle)],
+                    "suggested_kind": "Paper",
+                    "score": round(0.9 - idx * 0.005, 4),
+                }
+            )
+        payload = {"date": "2026-12-26", "candidates": large_cands}
+        fallback_subset = {**payload, "candidates": large_cands[:45]}
+        valid_s2 = heuristic_curate(fallback_subset, self.config)
+
+        # Stage 1 fails twice (initial + 1 repair), falls back to top 45, then Stage 2 succeeds.
+        client = ScriptedMockClient(
+            "mock-s1-fallback",
+            ["{bad json", "{still bad", json.dumps(valid_s2, ensure_ascii=False)],
+        )
+        res = curate_with_llm(payload, self.config, client)
+        self.assertTrue(res.stage1_used)
+        self.assertEqual(res.stage1_shortlist_count, 45)
+        self.assertTrue(res.final_ok)
 
 
 if __name__ == "__main__":

@@ -36,6 +36,7 @@ def fetch_builders_x(source_cfg: dict[str, Any], target_date: str) -> tuple[list
                     "url": link,
                     "date": parse_iso_date(tweet.get("createdAt")),
                     "summary": clean_summary(raw_text, 240),
+                    "full_text": clean_summary(raw_text, 1000),
                     "heat": int(likes) if isinstance(likes, (int, float)) else None,
                     "heat_unit": "likes",
                     "author": author,
@@ -70,12 +71,21 @@ def fetch_builders_podcasts(source_cfg: dict[str, Any], target_date: str) -> tup
             continue
         podcast_name = str(item.get("name") or "").strip()
         transcript = str(item.get("transcript") or "")
+        cleaned_transcript = clean_summary(transcript, 2400)
+        if len(cleaned_transcript) > 1200:
+            # Skip short intro/ad banter (~200 chars) to capture substantive discussion.
+            skip_at = cleaned_transcript.find(" ", 180)
+            body_slice = cleaned_transcript[skip_at + 1 :] if 0 < skip_at < 260 else cleaned_transcript[200:]
+            full_text = clean_summary(body_slice, 1800)
+        else:
+            full_text = clean_summary(cleaned_transcript, 1800)
         rows.append(
             {
                 "title": f"[{podcast_name}] {title}" if podcast_name else title,
                 "url": link,
                 "date": parse_iso_date(item.get("publishedAt")),
                 "summary": clean_summary(transcript, 240),
+                "full_text": full_text,
                 "heat": None,
                 "heat_unit": "",
                 "author": podcast_name,
@@ -83,7 +93,7 @@ def fetch_builders_podcasts(source_cfg: dict[str, Any], target_date: str) -> tup
                 "source_id": source_cfg["id"],
                 "source_name": source_cfg["name"],
                 "tier": source_cfg.get("tier", "builders"),
-                "entity_keys": extract_entity_keys(link, f"{title} {transcript[:600]}"),
+                "entity_keys": extract_entity_keys(link, f"{title} {transcript[:1000]}"),
             }
         )
     return rows, None

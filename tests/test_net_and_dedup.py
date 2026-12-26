@@ -17,7 +17,7 @@ from daily.dedup import deduplicate_entries  # noqa: E402
 from daily.net import SourceCache, assert_public_host, extract_entity_keys, normalize_url  # noqa: E402
 from daily.rank import cluster_and_rank, freshness_score  # noqa: E402
 from daily.sources import ADAPTER_REGISTRY, collect_from_sources  # noqa: E402
-from daily.sources import wechat_mp  # noqa: E402
+from daily.sources import github_hot, rss_feeds, wechat_mp  # noqa: E402
 
 
 class TestNetAndDedup(unittest.TestCase):
@@ -188,14 +188,16 @@ class TestNetAndDedup(unittest.TestCase):
                 ADAPTER_REGISTRY.pop("_test_ok", None)
                 ADAPTER_REGISTRY.pop("_test_fail", None)
 
-    def test_wechat_mp_adapter_json_and_atom_with_default_tracks(self) -> None:
+    def test_wechat_mp_adapter_json_preserves_full_text_without_default_tracks(self) -> None:
+        long_body = "讨论技术演进下的人类判断力与长期积累。" * 25
         sample_json = json.dumps(
             {
                 "items": [
                     {
                         "title": "深度访谈：AI 时代工程品位与人文思考",
                         "url": "https://mp.weixin.qq.com/s/test123",
-                        "summary": "讨论技术演进下的人类判断力与长期积累。",
+                        "summary": "简短导语。",
+                        "content_text": long_body,
                         "date_published": "2026-12-24T08:00:00+08:00",
                     }
                 ]
@@ -216,7 +218,6 @@ class TestNetAndDedup(unittest.TestCase):
                         "name": "晚点LatePost",
                         "feed_id": "MP_WXS_001",
                         "format": "json",
-                        "default_tracks": ["人文思考"],
                         "enabled": True,
                     }
                 ],
@@ -224,7 +225,8 @@ class TestNetAndDedup(unittest.TestCase):
             rows, note = wechat_mp.fetch_wechat_mp(cfg, "2026-12-24")
             self.assertEqual(len(rows), 1)
             self.assertEqual(rows[0]["source_name"], "公众号 · 晚点LatePost")
-            self.assertEqual(rows[0]["default_tracks"], ["人文思考"])
+            self.assertNotIn("default_tracks", rows[0])
+            self.assertGreater(len(rows[0]["full_text"]), 300)
             self.assertIn("1/1", note or "")
 
             # Graceful unconfigured state when no accounts are enabled
@@ -233,6 +235,145 @@ class TestNetAndDedup(unittest.TestCase):
             self.assertIn("尚未启用", empty_note or "")
         finally:
             wechat_mp.safe_fetch_text = orig_fetch
+
+    def test_rss_preserves_full_content_and_strips_scripts(self) -> None:
+        long_text = "Detailed engineering architecture analysis of KV cache sharing across transformer layers. " * 12
+        xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+          <channel>
+            <item>
+              <title>KV Cache Sharing Deep Dive</title>
+              <link>https://blog.example.com/kv-cache</link>
+              <description>Short intro.</description>
+              <content:encoded><![CDATA[<style>.nav{{display:none}}</style><script>alert(1)</script><p>{long_text}</p>]]></content:encoded>
+            </item>
+          </channel>
+        </rss>"""
+        rows = rss_feeds.parse_rss_or_atom(xml, "https://blog.example.com/feed.xml", {"id": "rss-test", "name": "TestBlog", "tier": "engineering", "max_items": 5})
+        self.assertEqual(len(rows), 1)
+        self.assertGreater(len(rows[0]["full_text"]), 500)
+        self.assertNotIn("alert(1)", rows[0]["full_text"])
+        self.assertNotIn("display:none", rows[0]["full_text"])
+        self.assertLessEqual(len(rows[0]["summary"]), 245)
+
+    def test_ranking_neutral_heat_baseline_and_tier_half_life(self) -> None:
+        now_dt = datetime(2026, 12, 26, 12, 0, 0, tzinfo=timezone.utc)
+        old_48h = (now_dt - timedelta(hours=48)).isoformat()
+        raw = [
+            {
+                "title": "Official DeepMind Agent Architecture Report",
+                "url": "https://deepmind.google/blog/agent-arch",
+                "summary": "Official deep dive into agent harness architecture.",
+                "date": old_48h,
+                "source_id": "rss-deepmind",
+                "source_name": "Google DeepMind",
+                "tier": "official",
+                "heat": None,
+                "heat_unit": "",
+            },
+            {
+                "title": "Community Agent Architecture Post",
+                "url": "https://community.example.com/agent-arch",
+                "summary": "Community post about agent harness architecture.",
+                "date": old_48h,
+                "source_id": "rss-other",
+                "source_name": "Other",
+                "tier": "media",
+                "heat": None,
+                "heat_unit": "",
+            },
+        ]
+        cfg = load_config()
+        cands, _ = cluster_and_rank(raw, cfg, "2026-12-26", now_ts=now_dt.timestamp())
+        by_src = {c["primary_source"]: c for c in cands}
+        self.assertAlmostEqual(by_src["Google DeepMind"]["score_parts"]["heat"], 0.45, places=3)
+        self.assertGreater(
+            by_src["Google DeepMind"]["score_parts"]["freshness"],
+            by_src["Other"]["score_parts"]["freshness"],
+        )
+
+    def test_github_trending_uses_neutral_date_while_recent_api_keeps_real_date(self) -> None:
+        sample_html = """
+        <article class="Box-row">
+          <h2><a href="/acme/agent-harness">acme / agent-harness</a></h2>
+          <p class="col-9">Fast agent harness toolkit for coding agents</p>
+          <span>250 stars today</span>
+        </article>
+        """
+        sample_api = {
+            "items": [
+                {
+                    "full_name": "acme/new-llm-eval",
+                    "html_url": "https://github.com/acme/new-llm-eval",
+                    "description": "Evaluation suite for LLM agents",
+                    "stargazers_count": 320,
+                    "language": "Python",
+                    "created_at": "2026-12-25T10:00:00Z",
+                }
+            ]
+        }
+        orig_text = github_hot.safe_fetch_text
+        orig_json = github_hot.safe_fetch_json
+        github_hot.safe_fetch_text = lambda url, timeout=9.0: sample_html
+        github_hot.safe_fetch_json = lambda url, timeout=10.0, extra_headers=None: sample_api
+        try:
+            src_cfg = {"id": "github-hot", "name": "GitHub Hot AI", "tier": "opensource", "max_items": 10}
+            rows, _ = github_hot.fetch_github_hot(src_cfg, "2026-12-26")
+            by_url = {r["url"]: r for r in rows}
+            self.assertIsNone(by_url["https://github.com/acme/agent-harness"]["date"])
+            self.assertIsNotNone(by_url["https://github.com/acme/new-llm-eval"]["date"])
+        finally:
+            github_hot.safe_fetch_text = orig_text
+            github_hot.safe_fetch_json = orig_json
+
+    def test_ranking_source_cap_when_truncating(self) -> None:
+        now_iso = "2026-12-26T08:00:00+00:00"
+        raw = []
+        for i in range(6):
+            raw.append(
+                {
+                    "title": f"High-Score GitHub Agent Tool #{i}",
+                    "url": f"https://github.com/org/tool-{i}",
+                    "summary": "Agent harness tool use workflow.",
+                    "date": now_iso,
+                    "source_id": "github-hot",
+                    "source_name": "GitHub Hot AI",
+                    "tier": "opensource",
+                    "heat": 1000 - i,
+                    "heat_unit": "stars",
+                }
+            )
+        openai_titles = [
+            "OpenAI Publishes Reasoning Alignment Evaluation Report",
+            "Multimodal Safety Red-Teaming Protocol for Frontier Models",
+            "Long-Context Calibration Scaling Across Enterprise Benchmarks",
+        ]
+        for i, title in enumerate(openai_titles):
+            raw.append(
+                {
+                    "title": title,
+                    "url": f"https://openai.com/news/post-{i}",
+                    "summary": f"Foundation model safety analysis section {i}.",
+                    "date": now_iso,
+                    "source_id": "rss-openai",
+                    "source_name": "OpenAI News",
+                    "tier": "official",
+                    "heat": None,
+                    "heat_unit": "",
+                }
+            )
+        cfg = {
+            "tracks": [{"name": "Agent & Harness", "keywords": ["agent", "harness"]}],
+            "ranking": {
+                "candidate_pool_max": 5,
+                "max_candidates_per_source": 3,
+                "freshness_half_life_hours": 36.0,
+            },
+        }
+        cands, _ = cluster_and_rank(raw, cfg, "2026-12-26", now_ts=datetime(2026, 12, 26, 9, tzinfo=timezone.utc).timestamp())
+        self.assertEqual(len(cands), 5)
+        gh_count = sum(1 for c in cands if c["primary_source"] == "GitHub Hot AI")
+        self.assertEqual(gh_count, 3)
 
     def test_ranking_enforces_min_candidates_by_tier(self) -> None:
         now_iso = "2026-12-26T00:00:00+00:00"
