@@ -11,19 +11,34 @@
 
 从并发拉取 16 个信源到发布静态站点与 RSS，数据按以下 7 个阶段顺序流转：
 
-```mermaid
-flowchart TD
-    S1["1. 声明式多源并发拉取 — 16 源并发 · SSRF 防护 · 三态缓存 · 保留 full_text"]
-    S2["2. 过滤与跨源并查集去重 — 垃圾词拦截 · 源内热度归一化 · URL / 实体键 / Jaccard 聚类 · 近 4 日旧闻打标"]
-    S3["3. 五因子公平预排序 — 相关度 + 分档半衰期新鲜度 + 中性热度基线 + 共振加分 - 旧闻扣分 → E001..E2xx"]
-    S4["4. Stage 1 全量标题扫描 — 通览全部去重索引 → 35-45 条入围 ID + 3-5 条全盘宏观信号"]
-    S5["5. 按需深文本补全 — 仅对入围中正文不足 400 字条目并发补抓 README / 网页正文 / HN 热评"]
-    S6["6. Stage 2 深读精编与门禁 — 宏观信号 + 主线边界 + 编辑品位 + 深文本 → 机械规范化 + 反幻觉门禁"]
-    S7["7. 短 ID 回填与静态编译 — 确定性回填 URL 与热度 → data/daily/*.json + site/ + 月分片索引 + Atom RSS"]
-
-    S1 --> S2 --> S3 --> S4 --> S5 --> S6
-    S6 -->|"校验未通过（最多 2 轮定长修复）"| S6
-    S6 -->|"门禁通过"| S7
+```text
+[阶段 1] 16 源并发拉取 (src/daily/sources/)
+         SSRF 防护 · 三态缓存 (live/cached/failed) · 保留最长正文 full_text (<=1800 字)
+            │
+            ▼
+[阶段 2] 过滤、热度归一化与跨源去重 (src/daily/dedup.py)
+         垃圾词拦截 · 源内 ln(1+heat)+MinMax 归一化 · URL / arXiv / GitHub / Jaccard 并查集聚类 · 近 4 日旧闻打标
+            │
+            ▼
+[阶段 3] 五因子公平预排序与全量入池 (src/daily/rank.py)
+         相关度 + 分档半衰期新鲜度 + 中性热度基线 + 共振加分 - 旧闻扣分 → 全量编号 E001..E2xx (上限 250)
+            │
+            ▼
+[阶段 4] Stage 1 · LLM 全量标题扫描 (src/daily/curate.py)
+         通览当日全部 ~220 簇紧凑索引 (无 URL / 无预分类) → 挑出 35-45 条 shortlist_ids + 3-5 条全盘 macro_signals
+            │
+            ▼
+[阶段 5] 按需深文本补全 (src/daily/enrich.py)
+         仅对入围 35-45 条中正文 <400 字的条目并发补抓 (GitHub README / 公开网页正文 / HN 原帖与热评)
+            │
+            ▼
+[阶段 6] Stage 2 · LLM 深读精编与门禁校验 (curate.py + validate.py)
+         宏观信号 + 8 条主线边界 + 编辑品位 + 1600 字正文 → 机械规范化 + 确定性反幻觉门禁 ──┐
+            │                                                                                │ 校验失败
+            │ 门禁通过                                                                       │ (最多 2 轮定长修复)
+            ▼                                                                                └─► 回到 Stage 2
+[阶段 7] 短 ID 确定性回填与静态编译 (src/daily/build.py)
+         按短 ID 回填真实 URL 与热度 → data/daily/YYYY-MM-DD.json + site/ 静态站 + 月分片索引 + Atom RSS
 ```
 
 ### 阶段 1：声明式多源并发拉取与三态健康监控
@@ -49,7 +64,7 @@ flowchart TD
 由 [dedup.py](src/daily/dedup.py) 与 [rank.py](src/daily/rank.py) 执行：
 
 1. **垃圾词过滤**：标题或摘要命中 `ranking.blocked_words`（广告、优惠券、抽奖等）直接剔除。
-2. **源内热度归一化**：按 `source_id` 分组，对具备数值热度的源（HF upvotes、HN pts、GitHub stars、X likes）先做 $\ln(1 + \text{heat})$ 压缩，再在同源内部 Min-Max 归一化到 $[0, 1]$；无热度字段的源保留为 `None`，后续使用中性基线。
+2. **源内热度归一化**：按 `source_id` 分组，对具备数值热度的源（HF upvotes、HN pts、GitHub stars、X likes）先做 `ln(1 + heat)` 压缩，再在同源内部 Min-Max 归一化到 `[0, 1]`；无热度字段的源保留为 `None`，后续使用中性基线。
 3. **三信号并查集（Union-Find）去重合并**：满足以下任一条件合并为同一事件簇（Cluster）：
    - 归一化 URL（去除 `utm_*`、`spm`、`ref` 等追踪参数）完全一致；
    - 命中相同规范实体键（`arxiv:<id>` 或 `github:<owner>/<repo>`），实现中英文跨源合并；
@@ -60,12 +75,14 @@ flowchart TD
 
 由 [rank.py](src/daily/rank.py) 对每个去重事件簇计算综合得分并按 `(score, resonance_count)` 降序排列：
 
-$$\text{score} = \max\bigl(0,\; 0.55 \times \text{rel} + 0.25 \times \text{fresh} + 0.12 \times \text{heat} + \text{resonance\_bonus} - \text{penalty}\bigr)$$
+```text
+score = max(0, 0.55 * rel + 0.25 * fresh + 0.12 * heat + resonance_bonus - penalty)
+```
 
 - **主线相关度 `rel`（0.55）**：按 8 条主线关键词匹配得分（命中 1/2/≥3 词分别得 `0.50` / `0.75` / `1.00`，零命中为 `0.15`）。
-- **分档位时效新鲜度 `fresh`（0.25）**：指数衰减 $0.5^{\text{age\_hours} / \text{half\_life}}$；常规信源半衰期 `36h`，低频深度信源（`official`、`engineering`）放宽至 `96h`；缺少真实发布日期（如 GitHub Trending）取中性值 `0.45`。
+- **分档位时效新鲜度 `fresh`（0.25）**：指数衰减 `0.5 ** (age_hours / half_life)`；常规信源半衰期 `36h`，低频深度信源（`official`、`engineering`）放宽至 `96h`；缺少真实发布日期（如 GitHub Trending）取中性值 `0.45`。
 - **热度分 `heat`（0.12）**：取簇内最大归一化热度；无热度字段的源统一取中性基线 `0.45`。
-- **跨源共振加分 `resonance_bonus`**：$\min(0.27,\; 0.09 \times (\text{resonance\_count} - 1))$，4 源及以上封顶 `+0.27`。
+- **跨源共振加分 `resonance_bonus`**：`min(0.27, 0.09 * (resonance_count - 1))`，4 源及以上封顶 `+0.27`。
 - **跨日旧闻惩罚 `penalty`**：`seen_recently = True` 扣除 `0.35`。
 
 候选池上限为 `candidate_pool_max = 250`（当日去重事件通常约 180–230 簇，全量进入阶段 4；超出时按单源上限 `max_candidates_per_source = 25` 均衡截断），最终顺序编号为 `E001`..`E2xx`。
