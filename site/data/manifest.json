@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26 00:52:42",
+  "generated_at": "2026-12-26 15:00:34",
   "total_days": 2,
   "total_items": 45,
   "latest_date": "2026-12-26",
@@ -7,9 +7,9 @@
     {
       "date": "2026-12-26",
       "weekday": "周六",
-      "update_time": "2026-12-26 00:52:17",
+      "update_time": "2026-12-26 14:59:49",
       "curation_mode": "llm:gemini-3.8-flash",
-      "daily_take": "本日技术焦点集中于 Agent Harness 与递归自我改进（RSI）的交汇点，学术界与工业界正从单次提示词工程转向系统级支架自演化。同时，长上下文推理中跨层 KV 缓存共享和端侧机器人规划方案带来了明确的工程优化路径，云原生 AI 网关与运行时治理正加速落地。",
+      "daily_take": "本日技术焦点集中在智能体脚手架（Agent Harness）的自演化与安全防线，以及长上下文基础设施与前沿模型安全过载问题。随着 RSI 评测深入到 Harness 层面，工程重心正从单纯提示词设计转向底层跨层缓存、可插拔安全治理与对抗环境构建。",
       "selected_count": 21,
       "trend_count": 3,
       "live_sources": 16,
@@ -17,14 +17,14 @@
       "failed_sources": 0,
       "total_sources": 16,
       "track_counts": {
-        "Agent & Harness": 17,
-        "RSI": 3,
+        "Agent & Harness": 15,
+        "RSI": 2,
         "AI Infra": 4,
-        "Frontier": 7,
-        "Agent Eval": 3,
-        "Diffusion & Multimodal": 2,
-        "人文思考": 1,
-        "Training & Post-Training": 1
+        "Training & Post-Training": 3,
+        "Frontier": 5,
+        "Agent Eval": 2,
+        "Diffusion & Multimodal": 4,
+        "人文思考": 1
       }
     },
     {
