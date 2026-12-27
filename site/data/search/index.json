@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-26 15:00:34",
-  "total_items": 45,
+  "generated_at": "2026-12-27 14:54:24",
+  "total_items": 70,
   "shards": [
     {
       "month": "2026-12",
-      "count": 45,
+      "count": 70,
       "track_counts": {
-        "Agent & Harness": 32,
-        "RSI": 6,
-        "AI Infra": 8,
-        "Training & Post-Training": 7,
-        "Frontier": 10,
-        "Agent Eval": 7,
-        "Diffusion & Multimodal": 8,
-        "人文思考": 4
+        "Agent & Harness": 43,
+        "Agent Eval": 13,
+        "Training & Post-Training": 11,
+        "AI Infra": 13,
+        "Diffusion & Multimodal": 18,
+        "人文思考": 7,
+        "RSI": 9,
+        "Frontier": 12
       }
     }
   ]

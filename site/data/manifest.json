@@ -1,9 +1,32 @@
 {
-  "generated_at": "2026-12-26 15:00:34",
-  "total_days": 2,
-  "total_items": 45,
-  "latest_date": "2026-12-26",
+  "generated_at": "2026-12-27 14:54:24",
+  "total_days": 3,
+  "total_items": 70,
+  "latest_date": "2026-12-27",
   "days": [
+    {
+      "date": "2026-12-27",
+      "weekday": "周日",
+      "update_time": "2026-12-27 14:52:59",
+      "curation_mode": "llm:gemini-3.8-flash",
+      "daily_take": "今日技术主线聚焦于多智能体系统与世界模型的结构化约束升级。研究发现自然语言跨阶段交接会导致严重的状态漂移，倒逼多智能体通信引入强类型污点追踪与形式化沙箱。同时，端到端世界模型正快速引入无除法物理屏障算子与代码因果代理，以消除动作控制中的幻觉与动力学失真。",
+      "selected_count": 25,
+      "trend_count": 4,
+      "live_sources": 16,
+      "cached_sources": 0,
+      "failed_sources": 0,
+      "total_sources": 16,
+      "track_counts": {
+        "Agent & Harness": 11,
+        "Agent Eval": 6,
+        "Training & Post-Training": 4,
+        "AI Infra": 5,
+        "Diffusion & Multimodal": 10,
+        "人文思考": 3,
+        "RSI": 3,
+        "Frontier": 2
+      }
+    },
     {
       "date": "2026-12-26",
       "weekday": "周六",
