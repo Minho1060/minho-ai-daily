@@ -1,9 +1,32 @@
 {
-  "generated_at": "2026-12-27 14:54:24",
-  "total_days": 3,
-  "total_items": 70,
-  "latest_date": "2026-12-27",
+  "generated_at": "2026-12-28 15:47:59",
+  "total_days": 4,
+  "total_items": 94,
+  "latest_date": "2026-12-28",
   "days": [
+    {
+      "date": "2026-12-28",
+      "weekday": "周一",
+      "update_time": "2026-12-28 15:46:24",
+      "curation_mode": "llm:gemini-3.8-flash",
+      "daily_take": "今日技术主线聚焦于过度工程化脚手架的退潮与底层系统实效的回归。从一线工程师对多 Agent 复杂外挂的断舍离，到基于 CRIU 的推理状态毫秒级存档恢复，工程界正在将注意力从表层包装转移至基模原生交互、形式化约束代数与异构算力精细校准。",
+      "selected_count": 24,
+      "trend_count": 4,
+      "live_sources": 16,
+      "cached_sources": 0,
+      "failed_sources": 0,
+      "total_sources": 16,
+      "track_counts": {
+        "Agent & Harness": 10,
+        "人文思考": 2,
+        "AI Infra": 8,
+        "Training & Post-Training": 2,
+        "RSI": 2,
+        "Diffusion & Multimodal": 5,
+        "Agent Eval": 5,
+        "Frontier": 5
+      }
+    },
     {
       "date": "2026-12-27",
       "weekday": "周日",
