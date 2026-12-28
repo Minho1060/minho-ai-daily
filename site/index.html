@@ -81,7 +81,12 @@
           <span class="issue-count mono" id="hero-count"></span>
           <div class="date-nav">
             <button class="step-btn" id="btn-prev" type="button" onclick="stepDay(1)" aria-label="前一期">←</button>
-            <select class="date-select" id="date-select" aria-label="选择期数" onchange="goDate(this.value)"></select>
+            <div class="select-wrap date-select-wrap">
+              <select class="date-select" id="date-select" aria-label="选择期数" onchange="goDate(this.value)"></select>
+              <svg class="select-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2.5 4.25L6 7.75L9.5 4.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
             <button class="step-btn" id="btn-next" type="button" onclick="stepDay(-1)" aria-label="后一期">→</button>
           </div>
         </div>
@@ -119,18 +124,18 @@
       </section>
 
       <section class="section" id="sec-ledger">
-        <div class="ledger-head">
-          <div class="section-title-wrap">
-            <h2 class="section-title">全部条目</h2>
-            <span class="count-pill mono" id="ledger-count"></span>
-          </div>
+        <div class="section-head">
+          <h2 class="section-title">今日条目</h2>
+          <span class="section-sub mono" id="ledger-count"></span>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="track-tabs" id="daily-track-tabs" role="tablist" aria-label="分类筛选"></div>
           <div class="search-wrap">
             <input class="search-input" id="daily-search" type="search" placeholder="搜索条目…" oninput="renderLedger()" />
             <span class="search-kbd mono" aria-hidden="true">/</span>
           </div>
         </div>
-
-        <div class="track-tabs" id="daily-track-tabs" role="tablist" aria-label="分类筛选"></div>
         <div class="opt-card ledger-surface" id="ledger-list"></div>
       </section>
     </section>
@@ -141,7 +146,12 @@
         <h1 class="masthead-title timeline-heading">Track 时间线</h1>
         <div class="timeline-controls">
           <button class="collapse-all-btn" id="btn-collapse-all" type="button" onclick="toggleAllTimelineDays()">全部折叠</button>
-          <select class="minimal-select" id="month-select" aria-label="月份" onchange="onMonthChange(this.value)"></select>
+          <div class="select-wrap">
+            <select class="minimal-select" id="month-select" aria-label="月份" onchange="onMonthChange(this.value)"></select>
+            <svg class="select-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M2.5 4.25L6 7.75L9.5 4.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
           <div class="search-wrap">
             <input class="search-input" id="timeline-search" type="search" placeholder="搜索历史…" oninput="renderTimeline()" />
             <span class="search-kbd mono" aria-hidden="true">/</span>
@@ -149,7 +159,7 @@
         </div>
       </div>
 
-      <div class="track-tabs" id="timeline-track-tabs" role="tablist" aria-label="主线筛选"></div>
+      <div class="track-tabs timeline-tabs" id="timeline-track-tabs" role="tablist" aria-label="主线筛选"></div>
       <div class="timeline-feed" id="timeline-feed"></div>
     </section>
   </main>

@@ -533,7 +533,7 @@ function renderLedger() {
   });
 
   document.getElementById("ledger-count").textContent =
-    filtered.length === total ? `${total}` : `${filtered.length} / ${total}`;
+    filtered.length === total ? `${total} ITEMS` : `${filtered.length} / ${total} MATCHED`;
   const container = document.getElementById("ledger-list");
   if (!filtered.length) {
     container.innerHTML = `<div class="empty-state">无匹配条目</div>`;

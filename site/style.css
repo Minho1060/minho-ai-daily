@@ -740,7 +740,21 @@ a:focus-visible {
   cursor: default;
 }
 
+.select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.select-chevron {
+  position: absolute;
+  right: 10px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
 .date-select {
+  -webkit-appearance: none;
   appearance: none;
   border: none;
   background: transparent;
@@ -748,9 +762,15 @@ a:focus-visible {
   font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 13px;
   font-weight: 600;
-  padding: 4px 10px;
+  height: 28px;
+  line-height: 28px;
+  padding: 0 26px 0 10px;
   border-radius: 6px;
   cursor: pointer;
+}
+
+.date-select-wrap .select-chevron {
+  right: 8px;
 }
 
 .date-select:focus {
@@ -1164,30 +1184,15 @@ a:focus-visible {
 }
 
 /* =========================================================================
-   LEDGER HEADER, SINGLE-ROW TRACK TABS (NO DOTS, UNIFIED COLOR) & LIST
+   LEDGER HEADER, UNIFIED 34px CONTROL LAYER & SINGLE-ROW TRACK TABS
    ========================================================================= */
 .ledger-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
-}
-
-.section-title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.count-pill {
-  font-size: 11.5px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--recess);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
+  margin-bottom: 16px;
 }
 
 .timeline-head {
@@ -1201,26 +1206,76 @@ a:focus-visible {
 .timeline-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
+}
+
+/* Unified toolbar row on Daily view: Track tabs left + Search flush-right */
+.filter-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .search-wrap {
   position: relative;
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
+}
+
+/* Shared 34px optical control surface across button, select, and search input */
+.collapse-all-btn,
+.minimal-select,
+.search-input {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--rim) inset;
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.collapse-all-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  padding: 0 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.minimal-select {
+  line-height: 32px;
+  padding: 0 28px 0 12px;
+  font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.minimal-select::picker-icon,
+.date-select::picker-icon {
+  display: none;
 }
 
 .search-input {
-  width: 215px;
-  padding: 6px 32px 6px 12px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 13px;
-  transition: border-color 0.15s ease;
+  width: 204px;
+  line-height: normal;
+  padding: 0 32px 0 12px;
+}
+
+.search-input::-webkit-search-decoration,
+.search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
 }
 
 .search-input::placeholder {
@@ -1231,7 +1286,8 @@ a:focus-visible {
   position: absolute;
   right: 8px;
   font-size: 10.5px;
-  padding: 1px 5px;
+  line-height: 1;
+  padding: 3px 5px;
   border-radius: 4px;
   background: var(--recess);
   border: 1px solid var(--border);
@@ -1239,25 +1295,13 @@ a:focus-visible {
   pointer-events: none;
 }
 
-.collapse-all-btn,
-.minimal-select {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 13px;
-  padding: 6px 11px;
-  border-radius: 9px;
-  box-shadow: 0 1px 0 var(--rim) inset;
-}
-
-.collapse-all-btn {
-  color: var(--text-secondary);
-  cursor: pointer;
+.collapse-all-btn:hover,
+.minimal-select:hover,
+.search-input:hover {
+  border-color: var(--border-strong);
 }
 
 .collapse-all-btn:hover {
-  border-color: var(--border-strong);
   color: var(--text);
 }
 
@@ -1270,13 +1314,17 @@ a:focus-visible {
 /* Strictly single-row Track tabs: zero dots, single unified active color */
 .track-tabs {
   display: flex;
+  flex: 1;
+  min-width: 0;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
+}
+
+.timeline-tabs {
   margin-bottom: 14px;
-  padding-bottom: 2px;
 }
 
 .track-tabs::-webkit-scrollbar {
@@ -1289,13 +1337,16 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  height: 34px;
+  padding: 0 12px;
   border-radius: 9px;
   border: 1px solid var(--border);
   background: var(--surface);
+  box-shadow: 0 1px 0 var(--rim) inset;
   color: var(--text-secondary);
   font: inherit;
   font-size: 12.5px;
+  line-height: 1;
   white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
@@ -1596,6 +1647,14 @@ a:focus-visible {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
     padding: 16px;
+  }
+  .filter-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filter-toolbar .search-wrap,
+  .filter-toolbar .search-input {
+    width: 100%;
   }
   .search-input {
     width: 155px;
