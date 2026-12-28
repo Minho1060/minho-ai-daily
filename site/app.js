@@ -5,6 +5,9 @@ const DAY_CACHE = new Map();
 const SHARD_CACHE = new Map();
 const COLLAPSED_DAYS = new Set();
 
+const MONTH_ABBR = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const ORBITAL_CIRC = 2 * Math.PI * 6; // r = 6
+
 let hiddenSources = new Set();
 let currentView = "daily";
 let currentDate = null;
@@ -27,6 +30,23 @@ function esc(val) {
 function shortTrack(name) {
   const map = SITE_META.track_short_names || {};
   return map[name] || name;
+}
+
+function formatMasthead(dateStr, weekday) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
+  if (!m) {
+    return {
+      kicker: `ISSUE · ${dateStr || ""}`,
+      title: "工程简报",
+    };
+  }
+  const monthIdx = Math.max(0, Math.min(11, parseInt(m[2], 10) - 1));
+  const dayNum = parseInt(m[3], 10);
+  const dotDate = `${m[1]}.${m[2]}.${m[3]}`;
+  return {
+    kicker: `ISSUE · ${dotDate}${weekday ? ` · ${weekday}` : ""}`,
+    title: `${MONTH_ABBR[monthIdx]} ${String(dayNum).padStart(2, "0")} · 工程简报`,
+  };
 }
 
 function setTheme(theme) {
@@ -161,10 +181,24 @@ function renderSourcesPopover(ledger) {
   const failed = st.failed_sources ?? telemetry.filter((m) => m.status === "failed").length;
   const total = st.total_sources ?? telemetry.length;
 
-  const dot = document.getElementById("sources-dot");
-  dot.className = "status-dot " + (failed > 0 ? "s-fail" : cached > 0 ? "s-warn" : "s-ok");
+  const trigger = document.getElementById("sources-trigger");
+  if (trigger) {
+    trigger.classList.remove("state-warn", "state-fail");
+    if (failed > 0) trigger.classList.add("state-fail");
+    else if (cached > 0) trigger.classList.add("state-warn");
+  }
+
+  const ring = document.getElementById("sources-ring");
+  if (ring) {
+    const activeShown = total > 0 ? Math.max(0, live - hiddenSources.size) : 0;
+    const ratio = total > 0 ? Math.max(0.06, Math.min(1, activeShown / total)) : 1;
+    const dash = (ORBITAL_CIRC * ratio).toFixed(1);
+    const gap = Math.max(0, ORBITAL_CIRC - Number(dash)).toFixed(1);
+    ring.setAttribute("stroke-dasharray", `${dash} ${gap}`);
+  }
+
   const mutedSuffix = hiddenSources.size ? ` (-${hiddenSources.size})` : "";
-  document.getElementById("sources-summary").textContent = total ? `信源 ${live}/${total}${mutedSuffix}` : "信源";
+  document.getElementById("sources-summary").textContent = total ? `${live}/${total}${mutedSuffix}` : "--/--";
 
   const seenIds = new Set();
   const merged = [];
@@ -209,10 +243,16 @@ function renderSourcesPopover(ledger) {
   const listHtml = merged
     .map((s) => {
       const isVisible = !hiddenSources.has(s.id);
-      const dotCls = s.status === "live" ? "s-ok" : s.status === "cached" ? "s-warn" : s.status === "failed" ? "s-fail" : "s-off";
+      const statusTag = s.status === "cached"
+        ? `<span class="pop-status-tag s-warn">cached</span>`
+        : s.status === "failed"
+          ? `<span class="pop-status-tag s-fail">failed</span>`
+          : s.status === "off"
+            ? `<span class="pop-status-tag">off</span>`
+            : "";
       const nameHtml = s.home_url
-        ? `<a class="pop-item-name" href="${esc(s.home_url)}" target="_blank" rel="noopener noreferrer"><span class="status-dot ${dotCls}"></span>${esc(s.name)} ↗</a>`
-        : `<span class="pop-item-name"><span class="status-dot ${dotCls}"></span>${esc(s.name)}</span>`;
+        ? `<a class="pop-item-name" href="${esc(s.home_url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗${statusTag}</a>`
+        : `<span class="pop-item-name">${esc(s.name)}${statusTag}</span>`;
       const metaText = s.article_count !== null ? `${s.article_count} 条` : s.status;
       const switchHtml = s.filterable
         ? `<label class="src-switch" title="控制当前视图显示或隐藏该信源"><input type="checkbox" ${isVisible ? "checked" : ""} onchange="toggleSourceVisibility('${esc(s.id)}', this.checked)" /><span class="src-slider"></span></label>`
@@ -335,12 +375,12 @@ function renderDailyTrackTabs(L) {
 
   const tracks = SITE_META.tracks || [];
   document.getElementById("daily-track-tabs").innerHTML = [
-    `<button type="button" class="track-tab ${dailyTrack === "all" ? "active" : ""}" onclick="setDailyTrack('all')">全部 (${visibleItems.length})</button>`,
+    `<button type="button" class="track-tab ${dailyTrack === "all" ? "active" : ""}" onclick="setDailyTrack('all')"><span>全部</span><span class="track-tab-count">${visibleItems.length}</span></button>`,
     ...tracks
       .filter((t) => tCounts[t])
       .map(
         (t) =>
-          `<button type="button" class="track-tab ${dailyTrack === t ? "active" : ""}" title="${esc(t)}" onclick="setDailyTrack('${esc(t)}')">${esc(shortTrack(t))} (${tCounts[t]})</button>`
+          `<button type="button" class="track-tab ${dailyTrack === t ? "active" : ""}" title="${esc(t)}" onclick="setDailyTrack('${esc(t)}')"><span>${esc(shortTrack(t))}</span><span class="track-tab-count">${tCounts[t]}</span></button>`
       ),
   ].join("");
 }
@@ -351,61 +391,122 @@ function setDailyTrack(t) {
   renderLedger();
 }
 
+function renderTopPicks(picks) {
+  if (!picks.length) return "";
+  const lead = picks[0];
+  const rest = picks.slice(1);
+  const leadTrack = (lead.tracks || [])[0] || "";
+  const hasNote = Boolean(lead.note);
+
+  const leadHtml = `
+    <article class="opt-card pick-lead ${hasNote ? "" : "no-note"}">
+      <div class="pick-lead-main">
+        <div>
+          <div class="pick-lead-kicker">
+            <span class="lead-badge mono">01 · LEAD</span>
+            ${leadTrack ? `<button type="button" class="kicker-track" onclick="openTrackTimeline('${esc(leadTrack)}')">${esc(leadTrack)}</button>` : ""}
+            <span class="kicker-id mono">${esc(lead.id)}</span>
+          </div>
+          <h3 class="pick-lead-title">
+            <a href="${esc(lead.primary_url)}" target="_blank" rel="noopener noreferrer">${esc(lead.title)}</a>
+          </h3>
+          <p class="pick-lead-body">${esc(lead.summary)}</p>
+        </div>
+        <div class="pick-lead-foot">
+          <div class="meta-line" style="margin-top:0;">${renderQuietMeta(lead, false, true)}</div>
+        </div>
+      </div>
+      ${hasNote ? `
+        <div class="pick-lead-insight">
+          <div>
+            <div class="insight-heading mono">ENGINEERING INSIGHT</div>
+            <p class="insight-lead-text">${esc(lead.note)}</p>
+          </div>
+          <div class="insight-read-more mono">
+            <span>阅读原文</span>
+            <a href="${esc(lead.primary_url)}" target="_blank" rel="noopener noreferrer">${esc(lead.primary_source || "原文链接")} ↗</a>
+          </div>
+        </div>
+      ` : ""}
+    </article>
+  `;
+
+  if (!rest.length) return leadHtml;
+
+  const colClass = rest.length === 1 ? "cols-1" : rest.length === 2 ? "cols-2" : "";
+  const restHtml = `
+    <div class="picks-subgrid ${colClass}">
+      ${rest
+        .map((it, idx) => {
+          const primaryTrack = (it.tracks || [])[0] || "";
+          const noteHtml = it.note
+            ? `<p class="insight-slot"><span class="insight-glyph" aria-hidden="true">◆</span>${esc(it.note)}</p>`
+            : "";
+          return `
+            <article class="opt-card pick-card">
+              <div class="card-kicker">
+                <span class="kicker-left">
+                  <span class="kicker-num">0${idx + 2}</span>
+                  ${primaryTrack ? `<span class="kicker-sep">·</span><button type="button" class="kicker-track" title="${esc(primaryTrack)}" onclick="openTrackTimeline('${esc(primaryTrack)}')">${esc(shortTrack(primaryTrack))}</button>` : ""}
+                </span>
+                <span class="kicker-id">${esc(it.id)}</span>
+              </div>
+              <h3 class="card-title"><a href="${esc(it.primary_url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a></h3>
+              <p class="card-body">${esc(it.summary)}</p>
+              ${noteHtml}
+              <div class="card-spacer"></div>
+              <div class="card-foot">
+                <div class="meta-line" style="margin-top:0;">${renderQuietMeta(it, false, true)}</div>
+              </div>
+            </article>
+          `;
+        })
+        .join("")}
+    </div>
+  `;
+
+  return leadHtml + restHtml;
+}
+
 function renderDailyPage() {
   const L = currentLedger;
   if (!L) return;
 
   const siteTitle = SITE_META.site_title || "Minho AI Daily";
   document.title = `${siteTitle} · ${L.date}`;
-  document.getElementById("hero-count").textContent = `${(L.items || []).length} items`;
+
+  const mh = formatMasthead(L.date, L.weekday);
+  document.getElementById("masthead-kicker").textContent = mh.kicker;
+  document.getElementById("masthead-title").textContent = mh.title;
+  document.getElementById("hero-count").textContent = `${(L.items || []).length} 条精选`;
   document.getElementById("daily-take").textContent = L.daily_take || "";
   renderSourcesPopover(L);
 
   const picks = L.top_picks || [];
   document.getElementById("sec-picks").hidden = picks.length === 0;
-  document.getElementById("picks-grid").innerHTML = picks
-    .map((it, idx) => {
-      const primaryTrack = (it.tracks || [])[0] || "";
-      const note = it.note ? `<p class="item-note">${esc(it.note)}</p>` : "";
-      return `
-        <article class="card">
-          <div class="card-kicker">
-            <span class="kicker-left">
-              <span class="kicker-num">0${idx + 1}</span>
-              ${primaryTrack ? `<button type="button" class="kicker-track" onclick="openTrackTimeline('${esc(primaryTrack)}')">${esc(primaryTrack)}</button>` : ""}
-            </span>
-            <span class="kicker-id">${esc(it.id)}</span>
-          </div>
-          <h3 class="card-title"><a href="${esc(it.primary_url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a></h3>
-          <p class="card-body">${esc(it.summary)}</p>
-          ${note}
-          <div class="card-spacer"></div>
-          <div class="card-foot">
-            <div class="meta-line" style="margin-top:0;">${renderQuietMeta(it, false, true)}</div>
-          </div>
-        </article>
-      `;
-    })
-    .join("");
+  document.getElementById("picks-sub").textContent = picks.length > 1
+    ? `01 头号焦点 + 02–0${picks.length} 精编`
+    : picks.length === 1 ? "01 头号焦点" : "";
+  document.getElementById("picks-grid").innerHTML = renderTopPicks(picks);
 
   const trends = L.trends || [];
   document.getElementById("sec-trends").hidden = trends.length === 0;
+  document.getElementById("trends-sub").textContent = trends.length
+    ? `0${trends.length} MACRO SIGNALS`
+    : "";
   document.getElementById("trends-grid").innerHTML = trends
     .map((tr, i) => {
       const evs = (tr.evidence_ids || [])
-        .map((eid) => `<button type="button" class="ev-link" onclick="jumpToItem('${esc(eid)}')">[${esc(eid)}]</button>`)
+        .map((eid) => `<button type="button" class="ev-chip" onclick="jumpToItem('${esc(eid)}')">${esc(eid)} ↗</button>`)
         .join("");
       return `
-        <article class="card">
-          <div class="card-kicker">
-            <span class="kicker-num">0${i + 1}</span>
+        <article class="trend-cell">
+          <div>
+            <div class="trend-kicker mono">SIGNAL 0${i + 1}</div>
+            <h3 class="trend-title">${esc(tr.title)}</h3>
+            <p class="trend-body">${esc(tr.body)}</p>
           </div>
-          <h3 class="card-title">${esc(tr.title)}</h3>
-          <p class="card-body">${esc(tr.body)}</p>
-          <div class="card-spacer"></div>
-          <div class="card-foot">
-            <div class="ev-links">${evs}</div>
-          </div>
+          <div class="ev-links">${evs}</div>
         </article>
       `;
     })
@@ -419,6 +520,7 @@ function renderLedger() {
   const L = currentLedger;
   if (!L) return;
   const q = (document.getElementById("daily-search").value || "").trim().toLowerCase();
+  const total = (L.items || []).length;
 
   const filtered = (L.items || []).filter((it) => {
     if (!itemPassesSourceFilter(it)) return false;
@@ -430,7 +532,8 @@ function renderLedger() {
     return true;
   });
 
-  document.getElementById("ledger-count").textContent = `${filtered.length}`;
+  document.getElementById("ledger-count").textContent =
+    filtered.length === total ? `${total}` : `${filtered.length} / ${total}`;
   const container = document.getElementById("ledger-list");
   if (!filtered.length) {
     container.innerHTML = `<div class="empty-state">无匹配条目</div>`;
@@ -439,7 +542,9 @@ function renderLedger() {
 
   container.innerHTML = filtered
     .map((it) => {
-      const note = it.note ? `<p class="item-note">${esc(it.note)}</p>` : "";
+      const note = it.note
+        ? `<p class="insight-slot"><span class="insight-glyph" aria-hidden="true">◆</span>${esc(it.note)}</p>`
+        : "";
       return `
         <article class="entry" id="item-${esc(it.id)}">
           <div class="entry-id">${esc(it.id)}</div>
@@ -573,10 +678,10 @@ function renderTimeline() {
   visiblePool.forEach((r) => (r.tracks || []).forEach((t) => { tCounts[t] = (tCounts[t] || 0) + 1; }));
   const tracks = SITE_META.tracks || [];
   document.getElementById("timeline-track-tabs").innerHTML = [
-    `<button type="button" class="track-tab ${timelineTrack === "all" ? "active" : ""}" onclick="setTimelineTrack('all')">全部 (${visiblePool.length})</button>`,
+    `<button type="button" class="track-tab ${timelineTrack === "all" ? "active" : ""}" onclick="setTimelineTrack('all')"><span>全部</span><span class="track-tab-count">${visiblePool.length}</span></button>`,
     ...tracks.map(
       (t) =>
-        `<button type="button" class="track-tab ${timelineTrack === t ? "active" : ""}" title="${esc(t)}" onclick="setTimelineTrack('${esc(t)}')">${esc(shortTrack(t))}${tCounts[t] ? ` (${tCounts[t]})` : ""}</button>`
+        `<button type="button" class="track-tab ${timelineTrack === t ? "active" : ""}" title="${esc(t)}" onclick="setTimelineTrack('${esc(t)}')"><span>${esc(shortTrack(t))}</span>${tCounts[t] ? `<span class="track-tab-count">${tCounts[t]}</span>` : ""}</button>`
     ),
   ].join("");
 
@@ -610,7 +715,9 @@ function renderTimeline() {
       const isCollapsed = COLLAPSED_DAYS.has(dateStr);
       const entriesHtml = rows
         .map((r) => {
-          const note = r.note ? `<p class="item-note">${esc(r.note)}</p>` : "";
+          const note = r.note
+            ? `<p class="insight-slot"><span class="insight-glyph" aria-hidden="true">◆</span>${esc(r.note)}</p>`
+            : "";
           return `
             <article class="entry">
               <div>
@@ -625,10 +732,14 @@ function renderTimeline() {
         .join("");
 
       return `
-        <section class="timeline-day ${isCollapsed ? "collapsed" : ""}" id="tl-day-${esc(dateStr)}" data-date="${esc(dateStr)}">
+        <section class="opt-card timeline-day ${isCollapsed ? "collapsed" : ""}" id="tl-day-${esc(dateStr)}" data-date="${esc(dateStr)}">
           <div class="timeline-day-bar">
             <button type="button" class="timeline-toggle-btn" onclick="toggleTimelineDay('${esc(dateStr)}')">
-              <span class="day-chevron">▾</span>
+              <span class="day-chevron" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M2.5 4.25L6 7.75L9.5 4.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
               <span class="timeline-date-text">${esc(dateStr)}</span>
               <span class="timeline-day-count">${rows.length} 条</span>
             </button>
@@ -659,6 +770,14 @@ async function onRouteChange() {
     await loadDay(targetDate);
   }
 }
+
+document.addEventListener("pointermove", (e) => {
+  const card = e.target && e.target.closest ? e.target.closest(".opt-card") : null;
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty("--mx", `${(e.clientX - r.left).toFixed(1)}px`);
+  card.style.setProperty("--my", `${(e.clientY - r.top).toFixed(1)}px`);
+});
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "/" && document.activeElement && document.activeElement.tagName !== "INPUT") {

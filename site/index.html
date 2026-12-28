@@ -6,14 +6,31 @@
   <meta name="description" content="Minho AI Daily" />
   <title>Minho AI Daily</title>
   <link rel="alternate" type="application/atom+xml" title="Minho AI Daily Atom Feed" href="feed/atom.xml" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("minho_daily_theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="style.css" />
   <script src="app.js" defer></script>
 </head>
 <body>
+  <div class="ambient-grid" aria-hidden="true"></div>
+
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="topbar-left">
-        <a href="#/" class="brand" id="nav-brand">MINHO AI DAILY</a>
+        <a href="#/" class="brand-wrap" aria-label="Minho AI Daily 首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+              <path d="M3 12V4L8 9L13 4V12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="brand" id="nav-brand">MINHO AI DAILY</span>
+        </a>
         <nav class="nav" aria-label="主视图">
           <button class="nav-btn active" id="tab-daily" type="button" onclick="switchView('daily')">日报</button>
           <button class="nav-btn" id="tab-timeline" type="button" onclick="switchView('timeline')">时间线</button>
@@ -23,8 +40,13 @@
       <div class="topbar-right">
         <div class="sources-hover" id="sources-hover">
           <button class="sources-trigger" id="sources-trigger" type="button" aria-haspopup="true">
-            <span class="status-dot s-ok" id="sources-dot"></span>
-            <span id="sources-summary">信源</span>
+            <svg class="orbital-gauge" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="6" class="orbital-track" stroke-width="1.6" />
+              <circle cx="8" cy="8" r="6" id="sources-ring" class="orbital-arc" stroke-width="1.8" stroke-dasharray="37.7 0" stroke-linecap="round" transform="rotate(-90 8 8)" />
+              <circle cx="8" cy="8" r="1.9" id="sources-core" class="orbital-core" />
+            </svg>
+            <span class="mono sources-ratio" id="sources-summary">--/--</span>
+            <span class="sources-label">信源</span>
           </button>
           <div class="sources-popover-bridge">
             <div class="sources-popover" id="sources-popover" role="region" aria-label="信源列表"></div>
@@ -35,12 +57,12 @@
         <a class="quiet-link" id="repo-link" href="https://github.com/Minho1060/minho-ai-daily" target="_blank" rel="noopener">GitHub</a>
 
         <button class="theme-icon-btn" id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="切换深浅模式" title="切换深浅模式">
-          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
-          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
           </svg>
         </button>
       </div>
@@ -50,54 +72,80 @@
   <main class="container main">
     <!-- DAILY VIEW -->
     <section id="view-daily">
-      <section class="hero-card">
-        <div class="hero-top">
+      <section class="masthead" id="daily-masthead">
+        <div class="masthead-left">
+          <div class="masthead-kicker mono" id="masthead-kicker">ISSUE</div>
+          <h1 class="masthead-title" id="masthead-title">工程简报</h1>
+        </div>
+        <div class="masthead-right">
+          <span class="issue-count mono" id="hero-count"></span>
           <div class="date-nav">
             <button class="step-btn" id="btn-prev" type="button" onclick="stepDay(1)" aria-label="前一期">←</button>
             <select class="date-select" id="date-select" aria-label="选择期数" onchange="goDate(this.value)"></select>
             <button class="step-btn" id="btn-next" type="button" onclick="stepDay(-1)" aria-label="后一期">→</button>
           </div>
-          <span class="issue-count mono" id="hero-count"></span>
         </div>
-        <p class="lead-text" id="daily-take">加载中…</p>
+      </section>
+
+      <section class="opt-card hero-prism">
+        <svg class="hero-lens" width="260" height="160" viewBox="0 0 260 160" fill="none" aria-hidden="true">
+          <circle cx="174" cy="80" r="64" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.45" />
+          <circle cx="174" cy="80" r="96" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.28" stroke-dasharray="4 4" />
+          <circle cx="174" cy="80" r="128" stroke="currentColor" stroke-width="0.6" stroke-opacity="0.18" />
+          <path d="M40 80 H260" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.24" />
+        </svg>
+        <div class="hero-prism-inner">
+          <div class="hero-kicker mono">DAILY TAKE // 今日总览</div>
+          <p class="lead-text" id="daily-take">加载中…</p>
+        </div>
       </section>
 
       <section class="section" id="sec-picks">
         <div class="section-head">
           <h2 class="section-title">Top Picks</h2>
+          <span class="section-sub mono" id="picks-sub"></span>
         </div>
-        <div class="card-grid" id="picks-grid"></div>
+        <div id="picks-grid"></div>
       </section>
 
       <section class="section" id="sec-trends">
         <div class="section-head">
           <h2 class="section-title">趋势判断</h2>
+          <span class="section-sub mono" id="trends-sub"></span>
         </div>
-        <div class="card-grid" id="trends-grid"></div>
+        <div class="trends-bento-frame">
+          <div class="trends-bento" id="trends-grid"></div>
+        </div>
       </section>
 
       <section class="section" id="sec-ledger">
         <div class="ledger-head">
           <div class="section-title-wrap">
             <h2 class="section-title">全部条目</h2>
-            <span class="muted-num" id="ledger-count"></span>
+            <span class="count-pill mono" id="ledger-count"></span>
           </div>
-          <input class="search-input" id="daily-search" type="search" placeholder="搜索 (/)" oninput="renderLedger()" />
+          <div class="search-wrap">
+            <input class="search-input" id="daily-search" type="search" placeholder="搜索条目…" oninput="renderLedger()" />
+            <span class="search-kbd mono" aria-hidden="true">/</span>
+          </div>
         </div>
 
         <div class="track-tabs" id="daily-track-tabs" role="tablist" aria-label="分类筛选"></div>
-        <div class="ledger-surface" id="ledger-list"></div>
+        <div class="opt-card ledger-surface" id="ledger-list"></div>
       </section>
     </section>
 
     <!-- TRACK TIMELINE VIEW -->
     <section id="view-timeline" hidden>
-      <div class="ledger-head">
-        <h1 class="section-title" style="font-size:18px;">Track 时间线</h1>
+      <div class="ledger-head timeline-head">
+        <h1 class="masthead-title timeline-heading">Track 时间线</h1>
         <div class="timeline-controls">
           <button class="collapse-all-btn" id="btn-collapse-all" type="button" onclick="toggleAllTimelineDays()">全部折叠</button>
           <select class="minimal-select" id="month-select" aria-label="月份" onchange="onMonthChange(this.value)"></select>
-          <input class="search-input" id="timeline-search" type="search" placeholder="搜索 (/)" oninput="renderTimeline()" />
+          <div class="search-wrap">
+            <input class="search-input" id="timeline-search" type="search" placeholder="搜索历史…" oninput="renderTimeline()" />
+            <span class="search-kbd mono" aria-hidden="true">/</span>
+          </div>
         </div>
       </div>
 
