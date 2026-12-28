@@ -46,9 +46,11 @@ class CurationRunResult:
     latency_ms: float = 0.0
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    thinking_tokens: int = 0
     total_tokens: int = 0
     raw_outputs: list[str] = field(default_factory=list)
     model: str = ""
+    stage1_model: str = ""
     stage1_used: bool = False
     stage1_attempts: int = 0
     stage1_shortlist_count: int = 0

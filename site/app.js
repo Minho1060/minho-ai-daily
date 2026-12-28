@@ -108,7 +108,7 @@ function resetHiddenSources() {
 }
 
 async function fetchJson(path) {
-  const resp = await fetch(path);
+  const resp = await fetch(path, { cache: "no-cache" });
   if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${path}`);
   return resp.json();
 }
@@ -258,6 +258,12 @@ function renderSourcesPopover(ledger) {
   `;
 }
 
+function formatPublishedShort(isoStr) {
+  const s = String(isoStr || "").trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[2]}-${m[3]}` : "";
+}
+
 function renderQuietMeta(it, includeTracks, includeSourceLinks) {
   const parts = [];
   if (it.kind) parts.push(`<span>${esc(it.kind)}</span>`);
@@ -285,6 +291,11 @@ function renderQuietMeta(it, includeTracks, includeSourceLinks) {
     }
   } else if (it.primary_source) {
     parts.push(`<span>${esc(it.primary_source)}</span>`);
+  }
+
+  const pubShort = formatPublishedShort(it.published_at);
+  if (pubShort) {
+    parts.push(`<span class="mono" title="原文发布日期：${esc(it.published_at.slice(0, 10))}">${esc(pubShort)}</span>`);
   }
 
   if (it.resonance_count >= 2) {

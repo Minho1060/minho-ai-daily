@@ -162,8 +162,8 @@
       "name": "Ahead of AI",
       "type": "rss",
       "home_url": "https://magazine.sebastianraschka.com/",
-      "description": "Sebastian Raschka 的大模型训练、架构与研究趋势专栏（可按需开启）。",
-      "enabled": false,
+      "description": "Sebastian Raschka 的大模型训练、架构拆解与后训练研究长文专栏。",
+      "enabled": true,
       "accounts": []
     },
     {

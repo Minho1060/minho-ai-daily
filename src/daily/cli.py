@@ -149,6 +149,7 @@ def cmd_curate(args: argparse.Namespace) -> int:
         return 0
 
     client = OpenAICompatClient.from_env(config, model_override=args.model or None)
+    stage1_client = OpenAICompatClient.stage1_from_env(config, model_override=getattr(args, "stage1_model", "") or None)
     enrich_fn = _make_enrich_fn(config, no_enrich=bool(getattr(args, "no_enrich", False)))
     enable_two_stage = False if getattr(args, "single_stage", False) else None
     result = curate_with_llm(
@@ -157,6 +158,7 @@ def cmd_curate(args: argparse.Namespace) -> int:
         client,
         enable_two_stage=enable_two_stage,
         enrich_fn=enrich_fn,
+        stage1_client=stage1_client,
     )
     if not result.final_ok or result.curated is None:
         print(f"[curate] failed after {result.attempts} attempt(s) on {result.model}:", file=sys.stderr)
@@ -166,14 +168,15 @@ def cmd_curate(args: argparse.Namespace) -> int:
 
     out_path.write_text(json.dumps(result.curated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     stage_info = (
-        f"two-stage(s1_attempts={result.stage1_attempts}, shortlist={result.stage1_shortlist_count}, enriched={result.enriched_count})"
+        f"two-stage(s1={result.stage1_model or result.model}, s1_attempts={result.stage1_attempts}, "
+        f"shortlist={result.stage1_shortlist_count}, enriched={result.enriched_count})"
         if result.stage1_used
         else f"single-stage(enriched={result.enriched_count})"
     )
     print(
         f"[curate] {result.model} {stage_info} succeeded in {result.attempts} Stage-2 attempt(s), "
         f"{result.latency_ms:.0f} ms, tokens={result.total_tokens} "
-        f"(prompt={result.prompt_tokens}, completion={result.completion_tokens}) -> {out_path}",
+        f"(prompt={result.prompt_tokens}, completion={result.completion_tokens}, thinking={result.thinking_tokens}) -> {out_path}",
         file=sys.stderr,
     )
     if result.initial_errors:
@@ -263,6 +266,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         mode = "heuristic"
     else:
         client = OpenAICompatClient.from_env(config, model_override=args.model or None)
+        stage1_client = OpenAICompatClient.stage1_from_env(config, model_override=getattr(args, "stage1_model", "") or None)
         enrich_fn = _make_enrich_fn(config, no_enrich=bool(getattr(args, "no_enrich", False)))
         enable_two_stage = False if getattr(args, "single_stage", False) else None
         res = curate_with_llm(
@@ -271,6 +275,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             client,
             enable_two_stage=enable_two_stage,
             enrich_fn=enrich_fn,
+            stage1_client=stage1_client,
         )
         if not res.final_ok or res.curated is None:
             for e in res.final_errors:
@@ -281,16 +286,21 @@ def cmd_run(args: argparse.Namespace) -> int:
         cand_payload.setdefault("stats", {}).update(
             {
                 "stage1_used": res.stage1_used,
+                "stage1_model": res.stage1_model,
                 "stage1_shortlist_count": res.stage1_shortlist_count,
                 "enriched_count": res.enriched_count,
+                "llm_prompt_tokens": res.prompt_tokens,
+                "llm_completion_tokens": res.completion_tokens,
+                "llm_thinking_tokens": res.thinking_tokens,
+                "llm_total_tokens": res.total_tokens,
             }
         )
         cand_path.write_text(json.dumps(cand_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(
-            f"[run] curated via {res.model} (two_stage={res.stage1_used}, s1_attempts={res.stage1_attempts}, "
-            f"shortlist={res.stage1_shortlist_count}, enriched={res.enriched_count}, s2_attempts={res.attempts}, "
-            f"latency={res.latency_ms:.0f}ms, tokens={res.total_tokens} "
-            f"[prompt={res.prompt_tokens}, completion={res.completion_tokens}])",
+            f"[run] curated via {res.model} (two_stage={res.stage1_used}, s1_model={res.stage1_model or res.model}, "
+            f"s1_attempts={res.stage1_attempts}, shortlist={res.stage1_shortlist_count}, enriched={res.enriched_count}, "
+            f"s2_attempts={res.attempts}, latency={res.latency_ms:.0f}ms, tokens={res.total_tokens} "
+            f"[prompt={res.prompt_tokens}, completion={res.completion_tokens}, thinking={res.thinking_tokens}])",
             file=sys.stderr,
         )
         if res.initial_errors:
@@ -346,7 +356,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_cur = sub.add_parser("curate", help="Curate candidates via OpenAI-compatible LLM or heuristic")
     p_cur.add_argument("--candidates", required=True, help="Input candidates.json path")
     p_cur.add_argument("--out", default="", help="Output curated.json path")
-    p_cur.add_argument("--model", default="", help="Optional LLM model ID override")
+    p_cur.add_argument("--model", default="", help="Optional Stage-2 LLM model ID override")
+    p_cur.add_argument("--stage1-model", default="", help="Optional Stage-1 screening LLM model ID override")
     p_cur.add_argument("--fallback-heuristic", action="store_true", help="Use offline heuristic curator")
     p_cur.add_argument("--no-enrich", action="store_true", help="Skip on-demand full-text enrichment")
     p_cur.add_argument("--single-stage", action="store_true", help="Bypass Stage 1 screening and curate directly")
@@ -367,7 +378,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_run = sub.add_parser("run", help="Run full collect -> curate -> build -> validate pipeline")
     p_run.add_argument("--date", default=_today_cst(), help="Target date YYYY-MM-DD (Asia/Shanghai)")
     p_run.add_argument("--sources", default="", help="Optional comma-separated source IDs override")
-    p_run.add_argument("--model", default="", help="Optional LLM model ID override")
+    p_run.add_argument("--model", default="", help="Optional Stage-2 LLM model ID override")
+    p_run.add_argument("--stage1-model", default="", help="Optional Stage-1 screening LLM model ID override")
     p_run.add_argument("--force", action="store_true", help="Bypass fresh local cache")
     p_run.add_argument("--no-cache", action="store_true", help="Disable cache read/write")
     p_run.add_argument("--fallback-heuristic", action="store_true", help="Use offline heuristic curator")

@@ -29,12 +29,14 @@ class LLMResponse:
         completion_tokens: int = 0,
         total_tokens: int = 0,
         model: str = "",
+        thinking_tokens: int = 0,
     ) -> None:
         self.content = content
         self.latency_ms = latency_ms
         self.prompt_tokens = prompt_tokens
         self.completion_tokens = completion_tokens
         self.total_tokens = total_tokens
+        self.thinking_tokens = thinking_tokens
         self.model = model
 
 
@@ -54,18 +56,21 @@ class OpenAICompatClient:
         model: str,
         temperature: float = 0.2,
         timeout_seconds: float = 90.0,
+        reasoning_effort: str = "",
     ) -> None:
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.temperature = temperature
         self.timeout_seconds = timeout_seconds
+        self.reasoning_effort = str(reasoning_effort or "").strip()
 
     @classmethod
     def from_env(
         cls,
         config: dict[str, Any],
         model_override: str | None = None,
+        reasoning_effort_override: str | None = None,
     ) -> "OpenAICompatClient":
         llm_cfg = config.get("llm") or {}
         api_key = (
@@ -85,9 +90,43 @@ class OpenAICompatClient:
             or os.environ.get("LLM_MODEL")
             or str(llm_cfg.get("model") or "gemini-3.8-flash")
         ).strip()
+        reasoning_effort = (
+            reasoning_effort_override
+            if reasoning_effort_override is not None
+            else (os.environ.get("LLM_REASONING_EFFORT") or str(llm_cfg.get("reasoning_effort") or ""))
+        ).strip()
         temp = float(llm_cfg.get("temperature", 0.2))
         timeout = float(llm_cfg.get("timeout_seconds", 90.0))
-        return cls(api_key=api_key, base_url=base_url, model=model, temperature=temp, timeout_seconds=timeout)
+        return cls(
+            api_key=api_key,
+            base_url=base_url,
+            model=model,
+            temperature=temp,
+            timeout_seconds=timeout,
+            reasoning_effort=reasoning_effort,
+        )
+
+    @classmethod
+    def stage1_from_env(
+        cls,
+        config: dict[str, Any],
+        model_override: str | None = None,
+    ) -> "OpenAICompatClient":
+        llm_cfg = config.get("llm") or {}
+        stage1_model = (
+            model_override
+            or os.environ.get("LLM_STAGE1_MODEL")
+            or str(llm_cfg.get("stage1_model") or "")
+        ).strip()
+        stage1_effort = (
+            os.environ.get("LLM_STAGE1_REASONING_EFFORT")
+            or str(llm_cfg.get("stage1_reasoning_effort") or llm_cfg.get("reasoning_effort") or "")
+        ).strip()
+        return cls.from_env(
+            config,
+            model_override=stage1_model or None,
+            reasoning_effort_override=stage1_effort,
+        )
 
     def _post(self, payload: dict[str, Any]) -> dict[str, Any]:
         endpoint = f"{self.base_url}/chat/completions"
@@ -108,16 +147,26 @@ class OpenAICompatClient:
             "temperature": self.temperature,
             "response_format": {"type": "json_object"},
         }
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
+
         started = time.time()
-        try:
-            data = self._post(payload)
-        except urllib.error.HTTPError as exc:
-            if exc.code == 400:
-                payload.pop("response_format", None)
+        data: dict[str, Any] | None = None
+        for drop_key in (None, "reasoning_effort", "response_format"):
+            if drop_key is not None:
+                if drop_key not in payload:
+                    continue
+                payload.pop(drop_key, None)
+            try:
                 data = self._post(payload)
-            else:
+                break
+            except urllib.error.HTTPError as exc:
+                if exc.code == 400 and ("reasoning_effort" in payload or "response_format" in payload):
+                    continue
                 detail = exc.read().decode("utf-8", errors="replace")[:300]
                 raise RuntimeError(f"LLM API HTTP {exc.code}: {detail}") from exc
+        if data is None:
+            raise RuntimeError("LLM API returned no payload after fallback retries.")
 
         latency_ms = (time.time() - started) * 1000.0
         choices = data.get("choices") or []
@@ -125,13 +174,21 @@ class OpenAICompatClient:
             raise ValueError("LLM API returned empty choices")
         content = str((choices[0].get("message") or {}).get("content") or "")
         usage = data.get("usage") or {}
+        prompt_tok = int(usage.get("prompt_tokens") or 0)
+        comp_tok = int(usage.get("completion_tokens") or 0)
+        total_tok = int(usage.get("total_tokens") or 0)
+        details = usage.get("completion_tokens_details") or {}
+        think_tok = int(details.get("reasoning_tokens") or 0) if isinstance(details, dict) else 0
+        if think_tok <= 0 and total_tok > prompt_tok + comp_tok:
+            think_tok = total_tok - prompt_tok - comp_tok
         return LLMResponse(
             content=content,
             latency_ms=latency_ms,
-            prompt_tokens=int(usage.get("prompt_tokens") or 0),
-            completion_tokens=int(usage.get("completion_tokens") or 0),
-            total_tokens=int(usage.get("total_tokens") or 0),
+            prompt_tokens=prompt_tok,
+            completion_tokens=comp_tok,
+            total_tokens=total_tok,
             model=str(data.get("model") or self.model),
+            thinking_tokens=think_tok,
         )
 
 
@@ -194,11 +251,20 @@ def build_stage1_messages(
     pref_block = _format_editorial_preferences(config)
     pref_section = f"\n编辑品位偏好：\n{pref_block}\n" if pref_block else ""
 
+    soft_papers = int(cur_cfg.get("soft_max_papers", 0) or 0)
+    soft_per_src = int(cur_cfg.get("soft_max_per_source", 0) or 0)
+    balance_parts: list[str] = []
+    if soft_papers > 0:
+        balance_parts.append(f"论文类入围建议不超过约 {soft_papers + 5} 条（最终精选控制在 {soft_papers} 条以内）")
+    if soft_per_src > 0:
+        balance_parts.append(f"单一来源建议不超过约 {soft_per_src + 4} 条")
+    balance_hint = f"（软配比建议：{'，'.join(balance_parts)}，给开源仓库、HN 工程讨论、官方与个人技术博客及优质中文长文留足席位）" if balance_parts else ""
+
     system_prompt = (
         "你是 Minho AI Daily 的主策划编辑，正在执行两阶段策展的第一阶段（全量标题扫描与初筛）。\n"
         "严格遵守以下规则，只输出单个合法 JSON 对象，不要输出任何 Markdown 解释：\n"
         f"1. 从下方全量去重事件索引中，挑选 {short_min} 到 {short_max} 个最值得进入第二阶段深读精编的候选短 ID（shortlist_ids），绝不编造不存在的 ID，也不要重复 ID。\n"
-        "2. 兼顾信源多样性与主题均衡：不要让单一来源（如 arXiv 或 GitHub）独占全部名额，主动发掘官方实验室博客、深度工程博客、一线研究者讨论、优质中文技术与人文思考，以及真正有实质技术增量的论文与开源仓库。\n"
+        f"2. 兼顾信源多样性与主题均衡：不要让单一来源（如 HF Daily Papers、arXiv 或 GitHub）独占全部名额，主动发掘官方实验室博客、深度工程博客、HN/X 一线讨论、优质中文技术与人文思考，以及真正有实质技术增量的论文与开源仓库{balance_hint}。\n"
         "3. 避开标记为「近几日已报道」的旧闻（除非有重大新进展），优先保留跨源共振或高信噪比一手进展。\n"
         "4. macro_signals：基于今日**全部**事件（不仅是入围条目），给出 3 到 5 条简明全盘趋势观察（每条 35-95 字，用纯文字概括主题与转向，**不要**在 macro_signals 中写 E001 这类短 ID）。\n"
         f"{pref_section}"
@@ -349,6 +415,7 @@ def run_stage1_screening(
     total_latency = 0.0
     total_prompt = 0
     total_comp = 0
+    total_think = 0
     total_tok = 0
     raw_outputs: list[str] = []
     model_used = client.model
@@ -363,6 +430,7 @@ def run_stage1_screening(
         total_latency += resp.latency_ms
         total_prompt += resp.prompt_tokens
         total_comp += resp.completion_tokens
+        total_think += resp.thinking_tokens
         total_tok += resp.total_tokens
         model_used = resp.model or model_used
         raw_outputs.append(resp.content)
@@ -401,6 +469,7 @@ def run_stage1_screening(
         "latency_ms": total_latency,
         "prompt_tokens": total_prompt,
         "completion_tokens": total_comp,
+        "thinking_tokens": total_think,
         "total_tokens": total_tok,
         "raw_outputs": raw_outputs,
         "model": model_used,
@@ -462,12 +531,25 @@ def build_curation_messages(
         else "提炼跨事件趋势判断；"
     )
 
+    soft_papers = int(cur_cfg.get("soft_max_papers", 0) or 0)
+    soft_per_src = int(cur_cfg.get("soft_max_per_source", 0) or 0)
+    s2_balance_parts: list[str] = []
+    if soft_papers > 0:
+        s2_balance_parts.append(f"论文类（Paper）建议不超过 {soft_papers} 条")
+    if soft_per_src > 0:
+        s2_balance_parts.append(f"单一来源建议不超过 {soft_per_src} 条")
+    s2_balance_rule = (
+        f" 软配比建议：{'，'.join(s2_balance_parts)}，优先为高价值开源仓库、工程博客、官方技术报告与社区实测留出名额，避免变成纯论文列表。"
+        if s2_balance_parts
+        else ""
+    )
+
     system_prompt = (
         "你是 Minho AI Daily 的技术编辑，长期关注 AI Agent & Harness、Agent Eval、RSI、Training & Post-Training、"
         "AI Infra、Diffusion & Multimodal、前沿基础模型与人文思考。\n"
         "严格遵守以下规则，只输出单个合法 JSON 对象，不要输出任何 Markdown 解释：\n"
         f"1. 只能引用下方「入围候选详情」中真实存在的短 ID（例如 E001），绝不编造新 ID，也不要在 JSON 中写 URL。\n"
-        f"2. items 精选 {min_items} 到 {max_items} 条高信噪比进展（建议聚焦 20–28 条，绝不超过 {max_items} 条）；优先选有实质技术细节、开源代码、评测数字、一线工程复盘或跨源共振的事件，避开近几日已重复报道的旧闻，保持多信源均衡。{tier_floor_rule}\n"
+        f"2. items 精选 {min_items} 到 {max_items} 条高信噪比进展（建议聚焦 20–28 条，绝不超过 {max_items} 条）；优先选有实质技术细节、开源代码、评测数字、一线工程复盘或跨源共振的事件，避开近几日已重复报道的旧闻，保持多信源均衡。{s2_balance_rule}{tier_floor_rule}\n"
         f"3. 每条 item 包含字段：id, kind, tracks, title, summary, note。\n"
         f"   - kind 必须互斥单选，取值仅限：{json.dumps(allowed_kinds, ensure_ascii=False)}\n"
         f"   - tracks 为 1 到 3 个标签的数组（优先 1-2 个最精准的主线），取值仅限：{json.dumps(allowed_tracks, ensure_ascii=False)}"
@@ -629,6 +711,7 @@ def curate_with_llm(
     max_repair_rounds: int | None = None,
     enable_two_stage: bool | None = None,
     enrich_fn: EnrichFn | None = None,
+    stage1_client: ChatClient | None = None,
 ) -> CurationRunResult:
     cur_cfg = config.get("curation") or {}
     retries = int(cur_cfg.get("max_repair_rounds", 2)) if max_repair_rounds is None else max_repair_rounds
@@ -641,9 +724,11 @@ def curate_with_llm(
     total_latency = 0.0
     total_prompt_tok = 0
     total_comp_tok = 0
+    total_think_tok = 0
     total_tok = 0
     raw_outputs: list[str] = []
     model_used = client.model
+    stage1_model_used = ""
 
     stage1_used = False
     stage1_attempts = 0
@@ -653,16 +738,18 @@ def curate_with_llm(
 
     if use_two_stage and cand_count > trigger_n:
         stage1_used = True
-        s1 = run_stage1_screening(candidates_payload, config, client, max_repair_rounds=1)
+        s1_client = stage1_client or client
+        s1 = run_stage1_screening(candidates_payload, config, s1_client, max_repair_rounds=1)
         stage1_attempts = int(s1.get("attempts") or 1)
         shortlist_ids = s1["shortlist_ids"]
         macro_signals = s1["macro_signals"]
         total_latency += s1["latency_ms"]
         total_prompt_tok += s1["prompt_tokens"]
         total_comp_tok += s1["completion_tokens"]
+        total_think_tok += int(s1.get("thinking_tokens") or 0)
         total_tok += s1["total_tokens"]
         raw_outputs.extend(s1["raw_outputs"])
-        model_used = s1["model"] or model_used
+        stage1_model_used = str(s1.get("model") or s1_client.model or "")
 
     if enrich_fn is not None:
         target_ids = shortlist_ids if shortlist_ids is not None else [str(c.get("id") or "") for c in all_candidates if c.get("id")]
@@ -696,6 +783,7 @@ def curate_with_llm(
         total_latency += resp.latency_ms
         total_prompt_tok += resp.prompt_tokens
         total_comp_tok += resp.completion_tokens
+        total_think_tok += resp.thinking_tokens
         total_tok += resp.total_tokens
         model_used = resp.model or model_used
         raw_outputs.append(resp.content)
@@ -725,9 +813,11 @@ def curate_with_llm(
                 latency_ms=round(total_latency, 1),
                 prompt_tokens=total_prompt_tok,
                 completion_tokens=total_comp_tok,
+                thinking_tokens=total_think_tok,
                 total_tokens=total_tok,
                 raw_outputs=raw_outputs,
                 model=model_used,
+                stage1_model=stage1_model_used,
                 stage1_used=stage1_used,
                 stage1_attempts=stage1_attempts,
                 stage1_shortlist_count=len(shortlist_ids) if shortlist_ids is not None else cand_count,
@@ -753,9 +843,11 @@ def curate_with_llm(
         latency_ms=round(total_latency, 1),
         prompt_tokens=total_prompt_tok,
         completion_tokens=total_comp_tok,
+        thinking_tokens=total_think_tok,
         total_tokens=total_tok,
         raw_outputs=raw_outputs,
         model=model_used,
+        stage1_model=stage1_model_used,
         stage1_used=stage1_used,
         stage1_attempts=stage1_attempts,
         stage1_shortlist_count=len(shortlist_ids) if shortlist_ids is not None else cand_count,

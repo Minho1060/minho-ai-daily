@@ -40,9 +40,9 @@ jobs:
     outputs:
       ran: ${{ steps.run_daily.outputs.ran }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -53,6 +53,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai/' }}
           LLM_MODEL: ${{ inputs.model || vars.LLM_MODEL || 'gemini-3.8-flash' }}
+          LLM_STAGE1_MODEL: ${{ vars.LLM_STAGE1_MODEL || '' }}
+          LLM_REASONING_EFFORT: ${{ vars.LLM_REASONING_EFFORT || '' }}
           WECHAT_RSS_BASE_URL: ${{ secrets.WECHAT_RSS_BASE_URL }}
           WECHAT_RSS_AUTH_TOKEN: ${{ secrets.WECHAT_RSS_AUTH_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -92,11 +94,11 @@ jobs:
 
       - name: Configure Pages
         if: steps.run_daily.outputs.ran == 'true' && inputs.dry_run != true
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload Pages artifact
         if: steps.run_daily.outputs.ran == 'true' && inputs.dry_run != true
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
@@ -110,4 +112,4 @@ jobs:
     steps:
       - name: Deploy Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

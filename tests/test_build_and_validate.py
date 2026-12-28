@@ -49,6 +49,7 @@ class TestBuildAndValidate(unittest.TestCase):
             e001 = next(it for it in daily["items"] if it["id"] == "E001")
             # Hydrated strictly from candidates.json
             self.assertEqual(e001["primary_url"], "https://huggingface.co/papers/2612.14001")
+            self.assertEqual(e001["published_at"], "2026-12-23T18:00:00+00:00")
             self.assertEqual(e001["resonance_count"], 3)
             self.assertEqual(e001["heat_badge"], "142 upvotes")
             self.assertEqual(daily["stats"]["live_sources"], 4)

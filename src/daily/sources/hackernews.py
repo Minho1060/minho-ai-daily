@@ -6,10 +6,10 @@ from typing import Any
 from ..net import clean_summary, extract_entity_keys, normalize_url, parse_iso_date, safe_fetch_json
 
 AI_HINT = re.compile(
-    r"\b(ai|llm|llms|gpt|claude|gemini|anthropic|openai|deepseek|qwen|llama|agent|agents|"
-    r"agentic|mcp|harness|gpu|cuda|triton|vllm|sglang|inference|quantization|diffusion|"
-    r"multimodal|neural|arxiv|rlhf|grpo|reasoning|benchmark|eval|coding|transformer|"
-    r"self-improvement|rsi|robotics|world model)\b",
+    r"\b(ai|llm|llms|gpt|claude|sonnet|opus|codex|gemini|anthropic|openai|deepseek|qwen|llama|mistral|"
+    r"agent|agents|agentic|mcp|harness|gpu|cuda|triton|vllm|sglang|inference|quantization|diffusion|"
+    r"multimodal|neural|arxiv|rlhf|grpo|post-training|pretraining|reinforcement learning|open weights|"
+    r"reasoning|benchmark|eval|coding|transformer|self-improvement|rsi|robotics|world model)\b",
     re.IGNORECASE,
 )
 
@@ -17,7 +17,7 @@ AI_HINT = re.compile(
 def fetch_hackernews(source_cfg: dict[str, Any], target_date: str) -> tuple[list[dict[str, Any]], str | None]:
     max_items = int(source_cfg.get("max_items", 20))
     ai_filter = bool(source_cfg.get("ai_filter", True))
-    url = "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=45"
+    url = "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=80"
     data = safe_fetch_json(url, timeout=9.0)
 
     rows: list[dict[str, Any]] = []

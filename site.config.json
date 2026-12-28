@@ -256,9 +256,9 @@
       "type": "rss",
       "name": "Ahead of AI",
       "home_url": "https://magazine.sebastianraschka.com/",
-      "description": "Sebastian Raschka 的大模型训练、架构与研究趋势专栏（可按需开启）。",
+      "description": "Sebastian Raschka 的大模型训练、架构拆解与后训练研究长文专栏。",
       "tier": "engineering",
-      "enabled": false,
+      "enabled": true,
       "max_items": 8,
       "url": "https://magazine.sebastianraschka.com/feed"
     },
@@ -361,6 +361,8 @@
     "min_items": 15,
     "max_items": 35,
     "min_items_by_tier": {},
+    "soft_max_papers": 9,
+    "soft_max_per_source": 6,
     "two_stage": true,
     "stage1_min_trigger": 45,
     "stage1_shortlist_min": 35,
@@ -404,6 +406,9 @@
   "llm": {
     "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
     "model": "gemini-3.8-flash",
+    "stage1_model": "gemini-3.5-flash-lite",
+    "reasoning_effort": "low",
+    "stage1_reasoning_effort": "low",
     "temperature": 0.2,
     "timeout_seconds": 90
   }

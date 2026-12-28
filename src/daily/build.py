@@ -72,6 +72,7 @@ def ingest_day(
                 "primary_source": str(base.get("primary_source") or ""),
                 "tier": str(base.get("tier") or "media"),
                 "author": str(base.get("author") or ""),
+                "published_at": str(base.get("date") or ""),
                 "resonance_count": int(base.get("resonance_count") or 1),
                 "heat_badge": _format_heat_badge(cleaned_sources),
                 "entity_keys": list(base.get("entity_keys") or []),
@@ -248,6 +249,7 @@ def build_static_site(data_dir: Path, site_dir: Path, config: dict[str, Any]) ->
                     "note": it.get("note", ""),
                     "primary_source": it.get("primary_source", ""),
                     "primary_url": it.get("primary_url", ""),
+                    "published_at": it.get("published_at", ""),
                     "resonance_count": it.get("resonance_count", 1),
                     "heat_badge": it.get("heat_badge", ""),
                 }

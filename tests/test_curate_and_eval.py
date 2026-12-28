@@ -381,6 +381,98 @@ class TestCurateAndEval(unittest.TestCase):
         # Attempt 1: 2 msgs [sys, user]; Attempt 2 & 3: always 4 msgs [sys, user, latest_assistant, latest_repair]
         self.assertEqual(msg_counts, [2, 4, 4])
 
+    def test_mixed_stage1_stage2_clients_thinking_tokens_and_soft_balance_prompt(self) -> None:
+        from daily.curate import LLMResponse, OpenAICompatClient, build_stage1_messages
+        import urllib.error
+
+        # Verify soft balance rules appear in Stage 1 and Stage 2 prompts
+        s1_sys = build_stage1_messages(self.candidates, self.config)[0]["content"]
+        s2_sys = build_curation_messages(self.candidates, self.config)[0]["content"]
+        self.assertIn("9 条", s1_sys)
+        self.assertIn("不超过 9 条", s2_sys)
+        self.assertIn("单一来源建议不超过 6 条", s2_sys)
+
+        # Verify separate stage1_client is called for Stage 1 and thinking_tokens aggregate cleanly
+        tracks_cycle = [["Agent & Harness"], ["AI Infra"], ["Training & Post-Training"], ["Frontier"]]
+        large_cands = [
+            {
+                "id": f"E{idx:03d}",
+                "title": f"Concrete Engineering Update #{idx}",
+                "summary": f"Measured benchmark detail for item #{idx}.",
+                "primary_url": f"https://example.com/{idx}",
+                "primary_source": "GitHub Hot AI",
+                "tier": "opensource",
+                "author": "Author",
+                "date": "2026-12-28T08:00:00+00:00",
+                "resonance_count": 1,
+                "sources": [{"source_id": "github-hot", "name": "GitHub Hot AI", "url": f"https://example.com/{idx}", "heat": 100, "heat_unit": "stars", "tier": "opensource"}],
+                "entity_keys": [],
+                "seen_recently": False,
+                "suggested_tracks": tracks_cycle[idx % len(tracks_cycle)],
+                "suggested_kind": "Open Source",
+                "score": round(0.9 - idx * 0.004, 4),
+            }
+            for idx in range(1, 51)
+        ]
+        payload = {"date": "2026-12-28", "candidates": large_cands}
+        shortlist = [f"E{i:03d}" for i in range(1, 37)]
+        s1_json = json.dumps({"shortlist_ids": shortlist, "macro_signals": ["全盘信号：开源工具链活跃。"]}, ensure_ascii=False)
+        s2_json = json.dumps(
+            heuristic_curate({**payload, "candidates": large_cands[:36]}, self.config),
+            ensure_ascii=False,
+        )
+
+        class StubClient:
+            def __init__(self, model: str, text: str, p_tok: int, c_tok: int, th_tok: int) -> None:
+                self.model = model
+                self.text = text
+                self.calls = 0
+                self.p_tok, self.c_tok, self.th_tok = p_tok, c_tok, th_tok
+
+            def chat(self, messages):
+                self.calls += 1
+                return LLMResponse(
+                    content=self.text,
+                    latency_ms=10.0,
+                    prompt_tokens=self.p_tok,
+                    completion_tokens=self.c_tok,
+                    total_tokens=self.p_tok + self.c_tok + self.th_tok,
+                    model=self.model,
+                    thinking_tokens=self.th_tok,
+                )
+
+        s1_client = StubClient("gemini-3.5-flash-lite", s1_json, 12000, 400, 200)
+        s2_client = StubClient("gemini-3.8-flash", s2_json, 22000, 5000, 900)
+        res = curate_with_llm(payload, self.config, s2_client, stage1_client=s1_client)
+        self.assertTrue(res.final_ok)
+        self.assertEqual(s1_client.calls, 1)
+        self.assertEqual(s2_client.calls, 1)
+        self.assertEqual(res.stage1_model, "gemini-3.5-flash-lite")
+        self.assertEqual(res.model, "gemini-3.8-flash")
+        self.assertEqual(res.thinking_tokens, 1100)
+        self.assertEqual(res.total_tokens, 40500)
+
+        # Verify OpenAICompatClient drops unsupported reasoning_effort cleanly on HTTP 400
+        seen_payloads: list[dict] = []
+
+        class FakeCompatClient(OpenAICompatClient):
+            def _post(self, req_payload: dict) -> dict:
+                seen_payloads.append(dict(req_payload))
+                if "reasoning_effort" in req_payload:
+                    raise urllib.error.HTTPError("https://example.com", 400, "Bad Request", {}, None)
+                return {
+                    "model": self.model,
+                    "choices": [{"message": {"content": "{}"}}],
+                    "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 150},
+                }
+
+        fake = FakeCompatClient("k", "https://example.com/v1", "test-model", reasoning_effort="low")
+        resp = fake.chat([{"role": "user", "content": "hi"}])
+        self.assertEqual(len(seen_payloads), 2)
+        self.assertEqual(seen_payloads[0].get("reasoning_effort"), "low")
+        self.assertNotIn("reasoning_effort", seen_payloads[1])
+        self.assertEqual(resp.thinking_tokens, 30)
+
 
 if __name__ == "__main__":
     unittest.main()
