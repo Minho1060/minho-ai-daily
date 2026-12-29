@@ -14,7 +14,7 @@ from .github_hot import fetch_github_hot
 from .hackernews import fetch_hackernews
 from .hf_papers import fetch_hf_papers
 from .rss_feeds import fetch_rss
-from .wechat_mp import fetch_wechat_mp
+from .wechat_mp import fetch_wechat_mp, fetch_wechat_mp_detailed
 
 SourceFetcher = Callable[[dict[str, Any], str], tuple[list[dict[str, Any]], Optional[str]]]
 
@@ -53,8 +53,14 @@ def collect_from_sources(
         fetcher = ADAPTER_REGISTRY.get(stype)
         started = time.time()
 
-        def make_meta(status: str, count: int, latency: int, note_text: str) -> dict[str, Any]:
-            return {
+        def make_meta(
+            status: str,
+            count: int,
+            latency: int,
+            note_text: str,
+            sub_sources: list[dict[str, Any]] | None = None,
+        ) -> dict[str, Any]:
+            meta: dict[str, Any] = {
                 "source_id": sid,
                 "source_name": sname,
                 "type": stype,
@@ -67,16 +73,34 @@ def collect_from_sources(
                 "note": note_text,
                 "fetched_at": datetime.now(timezone.utc).isoformat(),
             }
+            if sub_sources:
+                meta["sub_sources"] = sub_sources
+            return meta
 
         if fetcher is None:
             return make_meta("failed", 0, 0, f"Unknown source type: {stype}"), []
 
-        if cache and not force_refresh:
+        is_builtin_wechat = stype == "wechat_mp" and fetcher is fetch_wechat_mp
+
+        if cache and not force_refresh and not is_builtin_wechat:
             fresh_entries = cache.get_fresh(sid, now_ts=now_ts)
             if fresh_entries is not None:
                 return make_meta("cached", len(fresh_entries), 0, "served from fresh local cache"), fresh_entries
 
         try:
+            if is_builtin_wechat:
+                entries, note, status, sub_sources = fetch_wechat_mp_detailed(
+                    src,
+                    target_date,
+                    cache=cache,
+                    force_refresh=force_refresh,
+                    now_ts=now_ts,
+                )
+                latency_ms = int((time.time() - started) * 1000)
+                if cache and entries and status == "live":
+                    cache.put(sid, entries, now_ts=time.time())
+                return make_meta(status, len(entries), latency_ms, note or "", sub_sources=sub_sources), entries
+
             entries, note = fetcher(src, target_date)
             latency_ms = int((time.time() - started) * 1000)
             if cache and entries:

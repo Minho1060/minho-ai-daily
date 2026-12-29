@@ -46,6 +46,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Restore and persist source fallback cache
+        uses: actions/cache@v6
+        with:
+          path: data/cache
+          key: sources-cache-${{ github.run_id }}
+          restore-keys: |
+            sources-cache-
+
       - name: Collect, curate, build, and validate
         id: run_daily
         env:
@@ -57,6 +65,7 @@ jobs:
           LLM_REASONING_EFFORT: ${{ vars.LLM_REASONING_EFFORT || '' }}
           WECHAT_RSS_BASE_URL: ${{ secrets.WECHAT_RSS_BASE_URL }}
           WECHAT_RSS_AUTH_TOKEN: ${{ secrets.WECHAT_RSS_AUTH_TOKEN }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -z "$LLM_API_KEY" ] && [ -z "$GEMINI_API_KEY" ]; then

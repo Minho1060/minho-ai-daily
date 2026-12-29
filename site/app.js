@@ -177,6 +177,7 @@ function renderSourcesPopover(ledger) {
 
   const st = (ledger && ledger.stats) || {};
   const live = st.live_sources ?? telemetry.filter((m) => m.status === "live").length;
+  const degraded = st.degraded_sources ?? telemetry.filter((m) => m.status === "degraded").length;
   const cached = st.cached_sources ?? telemetry.filter((m) => m.status === "cached").length;
   const failed = st.failed_sources ?? telemetry.filter((m) => m.status === "failed").length;
   const total = st.total_sources ?? telemetry.length;
@@ -185,7 +186,7 @@ function renderSourcesPopover(ledger) {
   if (trigger) {
     trigger.classList.remove("state-warn", "state-fail");
     if (failed > 0) trigger.classList.add("state-fail");
-    else if (cached > 0) trigger.classList.add("state-warn");
+    else if (degraded > 0 || cached > 0) trigger.classList.add("state-warn");
   }
 
   const ring = document.getElementById("sources-ring");
@@ -215,6 +216,7 @@ function renderSourcesPopover(ledger) {
       article_count: m.article_count ?? 0,
       note: m.note || "",
       accounts: cat.accounts || [],
+      sub_sources: m.sub_sources || [],
       filterable: true,
     });
   });
@@ -236,6 +238,7 @@ function renderSourcesPopover(ledger) {
 
   const statSummary = [
     `${live} live`,
+    degraded ? `${degraded} degraded` : "",
     cached ? `${cached} cached` : "",
     failed ? `${failed} failed` : "",
   ].filter(Boolean).join(" · ");
@@ -243,13 +246,15 @@ function renderSourcesPopover(ledger) {
   const listHtml = merged
     .map((s) => {
       const isVisible = !hiddenSources.has(s.id);
-      const statusTag = s.status === "cached"
-        ? `<span class="pop-status-tag s-warn">cached</span>`
-        : s.status === "failed"
-          ? `<span class="pop-status-tag s-fail">failed</span>`
-          : s.status === "off"
-            ? `<span class="pop-status-tag">off</span>`
-            : "";
+      const statusTag = s.status === "degraded"
+        ? `<span class="pop-status-tag s-warn">degraded</span>`
+        : s.status === "cached"
+          ? `<span class="pop-status-tag s-warn">cached</span>`
+          : s.status === "failed"
+            ? `<span class="pop-status-tag s-fail">failed</span>`
+            : s.status === "off"
+              ? `<span class="pop-status-tag">off</span>`
+              : "";
       const nameHtml = s.home_url
         ? `<a class="pop-item-name" href="${esc(s.home_url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗${statusTag}</a>`
         : `<span class="pop-item-name">${esc(s.name)}${statusTag}</span>`;
@@ -258,9 +263,20 @@ function renderSourcesPopover(ledger) {
         ? `<label class="src-switch" title="控制当前视图显示或隐藏该信源"><input type="checkbox" ${isVisible ? "checked" : ""} onchange="toggleSourceVisibility('${esc(s.id)}', this.checked)" /><span class="src-slider"></span></label>`
         : "";
       const descHtml = s.description ? `<p class="pop-item-desc">${esc(s.description)}</p>` : "";
+      const subByName = new Map((s.sub_sources || []).map((x) => [x.name, x]));
       const subAccountsHtml = (s.accounts || []).length
         ? `<div class="pop-sublist">${s.accounts
-            .map((a) => `<span class="${a.enabled ? "" : "pop-sub-off"}">${esc(a.name)}${a.enabled ? "" : " (待配源)"}</span>`)
+            .map((a) => {
+              if (!a.enabled) return `<span class="pop-sub-off">${esc(a.name)} (待配源)</span>`;
+              const sub = subByName.get(a.name);
+              if (sub && sub.status === "failed") {
+                return `<span class="pop-sub-fail" title="${esc(sub.note || "")}">${esc(a.name)} (异常)</span>`;
+              }
+              if (sub && sub.status === "cached") {
+                return `<span class="pop-sub-warn" title="${esc(sub.note || "")}">${esc(a.name)} (缓存)</span>`;
+              }
+              return `<span>${esc(a.name)}</span>`;
+            })
             .join("")}</div>`
         : "";
       const noteHtml = s.note ? `<p class="pop-item-note">${esc(s.note)}</p>` : "";

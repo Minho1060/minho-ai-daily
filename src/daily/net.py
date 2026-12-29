@@ -7,6 +7,7 @@ import json
 import os
 import re
 import socket
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -319,11 +320,12 @@ def parse_iso_date(raw: str | None) -> str | None:
 
 
 class SourceCache:
-    """Per-source disk cache with atomic persistence and stale fallback."""
+    """Thread-safe per-source (and per-sub-account) disk cache with atomic persistence and stale fallback."""
 
     def __init__(self, cache_path: Path, ttl_seconds: int = 3600) -> None:
         self.cache_path = cache_path
         self.ttl_seconds = ttl_seconds
+        self._lock = threading.Lock()
         self.data: dict[str, Any] = self._load()
 
     def _load(self) -> dict[str, Any]:
@@ -338,44 +340,71 @@ class SourceCache:
         return {"sources": {}}
 
     def get_fresh(self, source_id: str, now_ts: float | None = None) -> list[dict[str, Any]] | None:
-        rec = self.data.get("sources", {}).get(source_id)
-        if not isinstance(rec, dict):
+        with self._lock:
+            rec = self.data.get("sources", {}).get(source_id)
+            if not isinstance(rec, dict):
+                return None
+            saved_ts = rec.get("saved_ts")
+            now = now_ts if now_ts is not None else time.time()
+            if isinstance(saved_ts, (int, float)) and (now - saved_ts) <= self.ttl_seconds:
+                entries = rec.get("entries")
+                if isinstance(entries, list):
+                    return list(entries)
             return None
-        saved_ts = rec.get("saved_ts")
-        now = now_ts if now_ts is not None else time.time()
-        if isinstance(saved_ts, (int, float)) and (now - saved_ts) <= self.ttl_seconds:
-            entries = rec.get("entries")
-            if isinstance(entries, list):
-                return entries
-        return None
 
     def get_stale(self, source_id: str) -> tuple[list[dict[str, Any]] | None, str | None]:
-        rec = self.data.get("sources", {}).get(source_id)
-        if not isinstance(rec, dict):
+        with self._lock:
+            rec = self.data.get("sources", {}).get(source_id)
+            if not isinstance(rec, dict):
+                return None, None
+            entries = rec.get("entries")
+            if isinstance(entries, list) and entries:
+                return list(entries), rec.get("saved_at")
             return None, None
-        entries = rec.get("entries")
-        if isinstance(entries, list) and entries:
-            return entries, rec.get("saved_at")
-        return None, None
 
     def put(self, source_id: str, entries: list[dict[str, Any]], now_ts: float | None = None) -> None:
         ts = now_ts if now_ts is not None else time.time()
         iso = datetime.fromtimestamp(ts, tz=timezone.utc).isoformat()
-        self.data.setdefault("sources", {})[source_id] = {
-            "saved_ts": ts,
-            "saved_at": iso,
-            "entries": entries,
-        }
+        with self._lock:
+            self.data.setdefault("sources", {})[source_id] = {
+                "saved_ts": ts,
+                "saved_at": iso,
+                "entries": list(entries),
+            }
 
     def save(self) -> None:
+        with self._lock:
+            serialized = json.dumps(self.data, ensure_ascii=False, indent=2)
         self.cache_path.parent.mkdir(parents=True, exist_ok=True)
         tmp_path = self.cache_path.with_suffix(".tmp")
-        tmp_path.write_text(
-            json.dumps(self.data, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
+        tmp_path.write_text(serialized, encoding="utf-8")
         try:
             os.chmod(tmp_path, 0o600)
         except OSError:
             pass
         os.replace(tmp_path, self.cache_path)
+
+
+def post_webhook_alert(webhook_url: str, message: str, timeout: float = 8.0) -> None:
+    """Send a plain-text health alert to an optional public webhook (Feishu/Lark, Discord, Slack, or generic JSON)."""
+    url = str(webhook_url or "").strip()
+    if not url:
+        return
+    assert_public_host(url)
+    host = (urllib.parse.urlparse(url).hostname or "").lower()
+    if host.endswith(("feishu.cn", "larksuite.com")):
+        payload: dict[str, Any] = {"msg_type": "text", "content": {"text": message}}
+    elif host.endswith(("discord.com", "discordapp.com")):
+        payload = {"content": message}
+    else:
+        payload = {"text": message, "msg_type": "text", "content": {"text": message}}
+
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": "minho-ai-daily/0.1"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        resp.read(512)

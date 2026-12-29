@@ -44,7 +44,7 @@
   <text class="ch" x="78" y="114">多源并发采集</text>
   <text class="cm" x="330" y="114" text-anchor="end">~230 条原始</text>
   <text class="cb" x="54" y="140">17 源 8 线程并发拉取 · 公网 SSRF 防护</text>
-  <text class="cb" x="54" y="162">三态磁盘缓存降级 · 保留最长正文 (≤1800 字)</text>
+  <text class="cb" x="54" y="162">四态缓存降级 · 保留最长正文 (≤1800 字)</text>
 
   <path class="ln" d="M 348 137 L 380 137"/>
 
@@ -54,7 +54,7 @@
   <text class="ch" x="426" y="114">归一化与并查集去重</text>
   <text class="cm" x="678" y="114" text-anchor="end">~220 独立簇</text>
   <text class="cb" x="402" y="140">垃圾词过滤 · 源内 ln(1+heat) 热度归一化</text>
-  <text class="cb" x="402" y="162">URL / 论文仓库键 / 标题聚类 + 近 4 日旧闻打标</text>
+  <text class="cb" x="402" y="162">URL / 论文仓库键 / 标题聚类 + 30 日分级去重</text>
 
   <path class="ln" d="M 696 137 L 728 137"/>
 

@@ -13,7 +13,7 @@
 
 - **外部信源**：微信公众号经自建常驻 `we-mp-rss` 服务提供鉴权 Atom 流，并配公共 `wechat2rss` 节点主备回退；其余信源直连论文与社区公开 API 及标准 RSS/Atom 流，由 [site.config.json](site.config.json) 声明式管理。
 - **模型服务**：默认经 OpenAI 兼容协议对接 **Google Gemini API**，采用混合双模型分工（Stage 1 `gemini-3.5-flash-lite` 全量快筛 + Stage 2 `gemini-3.8-flash` 深读精编），支持切换任意兼容端点或使用本地 Agent 交互策展。
-- **归档与发布**：`data/daily/YYYY-MM-DD.json` 作为唯一真相源提交至 GitHub 仓库（次日回流用于跨 4 日历史去重），同时编译静态站点与 Atom 订阅源部署至 GitHub Pages。
+- **归档与发布**：`data/daily/YYYY-MM-DD.json` 作为唯一真相源提交至 GitHub 仓库（次日回流用于跨 30 日历史去重），同时编译静态站点与 Atom 订阅源部署至 GitHub Pages。
 
 ![系统拓扑与外部依赖](docs/topology.svg)
 
@@ -41,9 +41,9 @@
 
 ### 核心工程设计
 
-- **跨语言去重与公平预排**：源内热度经 `ln(1 + heat)` 压缩与区间归一化（无热度源取中性基线 `0.45`）；基于规范化 URL、`arxiv:` / `github:` 实体键与标题 Jaccard（`≥ 0.45`）执行并查集聚类；综合主线相关度、分档半衰期新鲜度（常规 `36h` / 深度源 `96h`）、跨源共振加分与近 4 日旧闻扣分，输出无 URL 候选池 `E001..E2xx`（上限 250）。
+- **跨语言去重与公平预排**：源内热度经 `ln(1 + heat)` 压缩与区间归一化（无热度源取中性基线 `0.45`）；基于规范化 URL、`arxiv:` / `github:` 实体键与标题 Jaccard（`≥ 0.45`）执行并查集聚类；对近 30 日已发布相同 URL 直接硬过滤剔除，同论文/仓库实体出现全新外链报道时保留并软降权（`-0.35` 且禁入头版），输出无 URL 候选池 `E001..E2xx`（上限 250）。
 - **双模型去锚定策展**：Stage 1 单次通览全池紧凑标题，输出 `35–45` 条入围短 ID 与 `3–5` 条纯文本全盘宏观观察（自动剥离短 ID 防跨池误引）；Stage 2 不输入原始 URL 与规则猜测分类，仅依据宏观观察、8 条主线互斥边界、编辑品位与补全后的深文本生成日报 JSON。
-- **按需深文本补全与安全边界**：仅对入围且正文 `< 400` 字的条目 8 线程并发补抓 GitHub `README.md`、公开网页 `<article>/<main>` 正文或 HN 原帖与热评（≤1600 字）；全链路执行公网 SSRF 防护与三态磁盘缓存（`live` / `cached` / `failed`），反爬或异常链接静默降级。
+- **按需深文本补全与安全边界**：仅对入围且正文 `< 400` 字的条目 8 线程并发补抓 GitHub `README.md`、公开网页 `<article>/<main>` 正文或 HN 原帖与热评（≤1600 字）；全链路执行公网 SSRF 防护、四态健康监控（`live` / `degraded` / `cached` / `failed`）与子源级磁盘缓存降级，反爬或异常链接静默降级。
 - **确定性门禁与短 ID 回填**：前置轻量机械规范化修正无害格式瑕疵，再强校验短 ID 闭环、头版新鲜度与主线覆盖、趋势双证据及零禁用套话（未过时仅携最新一轮错误定长修复 `≤ 2` 轮）；最终由构建器按短 ID 确定性回填真实 URL、多源共振链接与热度，从根源消除外链幻觉。
 
 ---
@@ -57,7 +57,7 @@ minho-ai-daily/
   src/daily/
     sources/              # 8 类信源适配器与 8 线程并发调度器
     net.py                # 公网 SSRF 防护、URL 规范化、实体键提取、HTML 清洗与磁盘缓存
-    dedup.py / rank.py    # 热度归一化、跨语言并查集聚类、近 4 日去重与五因子预排序
+    dedup.py / rank.py    # 热度归一化、跨语言并查集聚类、30 日分级历史去重与五因子预排序
     enrich.py             # 入围短摘要候选的按需并发正文补抓
     curate.py             # OpenAI 兼容客户端、双阶段策展、机械规范化与定长修复环
     validate.py           # 策展反幻觉门禁与发布前静态产物/RSS 完整性校验
@@ -110,7 +110,7 @@ python3 -m http.server 8080 --directory site
 
 ## 自动日更与自定义配置
 
-1. **GitHub Actions 部署**：在仓库 **Settings → Pages** 将 Source 设为 **GitHub Actions**；在 **Actions Secrets** 中配置 `LLM_API_KEY`（或 `GEMINI_API_KEY`），按需配置自建公众号网关 `WECHAT_RSS_BASE_URL` 与 `WECHAT_RSS_AUTH_TOKEN`，可选通过 **Variables** 覆盖 `LLM_BASE_URL`、`LLM_MODEL`、`LLM_STAGE1_MODEL`。[.github/workflows/daily.yml](.github/workflows/daily.yml) 每日北京时间 `09:00` 自动运行并发布，也支持手动 `workflow_dispatch`（含 `dry_run` 试跑）。
+1. **GitHub Actions 部署**：在仓库 **Settings → Pages** 将 Source 设为 **GitHub Actions**；在 **Actions Secrets** 中配置 `LLM_API_KEY`（或 `GEMINI_API_KEY`），按需配置自建公众号网关 `WECHAT_RSS_BASE_URL`、`WECHAT_RSS_AUTH_TOKEN` 及异常告警 `ALERT_WEBHOOK_URL`（支持飞书 / Slack / Discord 等 JSON Webhook），可选通过 **Variables** 覆盖 `LLM_BASE_URL`、`LLM_MODEL`、`LLM_STAGE1_MODEL`。[.github/workflows/daily.yml](.github/workflows/daily.yml) 每日北京时间 `09:00` 自动运行并通过 `actions/cache` 滚动持久化信源缓存，也支持手动 `workflow_dispatch`（含 `dry_run` 试跑）。
 2. **自定义扩展**：直接编辑 [site.config.json](site.config.json)（或用不入库的 `site.config.local.json` 本地覆写）即可开关信源、追加标准 RSS 节点、接入 `we-mp-rss` `feed_id` 公众号，或调整技术主线边界与编辑偏好。
 
 ## License

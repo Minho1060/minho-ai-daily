@@ -91,7 +91,7 @@
 
   <rect class="cardAcc" x="400" y="336" width="280" height="56"/>
   <text class="ch" x="414" y="359">并发采集与去重预排</text>
-  <text class="cb" x="414" y="379">SSRF 防护 · 三态缓存 · 并查集聚类</text>
+  <text class="cb" x="414" y="379">SSRF 防护 · 四态缓存 · 并查集聚类</text>
 
   <rect class="cardAcc" x="400" y="404" width="280" height="56"/>
   <text class="ch" x="414" y="427">两阶段策展与按需补全</text>
@@ -110,7 +110,7 @@
   <text class="ch" x="802" y="158">GitHub 仓库归档</text>
   <text class="cb" x="802" y="181">data/daily/YYYY-MM-DD.json</text>
   <text class="cb" x="802" y="201">保存每日唯一真相源与信源遥测</text>
-  <text class="cm" x="802" y="221">次日回流引擎，支撑跨 4 日去重</text>
+  <text class="cm" x="802" y="221">次日回流引擎，支撑跨 30 日去重</text>
 
   <rect class="card" x="788" y="252" width="240" height="104"/>
   <text class="ch" x="802" y="278">GitHub Pages 静态站</text>
@@ -139,7 +139,7 @@
 
   <!-- Hub <-> Right Arrows -->
   <path class="lnDash" d="M 772 340 L 700 340"/>
-  <text class="el" x="735" y="329" text-anchor="middle">② 近 4 日</text>
+  <text class="el" x="735" y="329" text-anchor="middle">② 近 30 日</text>
   <text class="el" x="735" y="357" text-anchor="middle">历史账本</text>
 
   <path class="ln" d="M 696 424 L 768 424"/>

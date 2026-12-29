@@ -186,7 +186,8 @@ def cluster_and_rank(
         if str(k).strip() and float(v) > 0
     }
     missing_heat_baseline = float(ranking_cfg.get("missing_heat_baseline", 0.45))
-    lookback_days = int(ranking_cfg.get("cross_day_lookback_days", 4))
+    lookback_days = int(ranking_cfg.get("cross_day_lookback_days", 30))
+    drop_published_urls = bool(ranking_cfg.get("drop_published_urls", True))
     cross_day_penalty = float(ranking_cfg.get("cross_day_penalty", 0.35))
     jaccard_threshold = float(ranking_cfg.get("title_jaccard_threshold", 0.45))
     pool_max = int(ranking_cfg.get("candidate_pool_max", 250))
@@ -202,12 +203,20 @@ def cluster_and_rank(
         visible.append(entry)
 
     recent_keys, recent_urls = load_recent_history(data_daily_dir, target_date, lookback_days)
-    clusters = deduplicate_entries(
+    raw_clusters = deduplicate_entries(
         visible,
         jaccard_threshold=jaccard_threshold,
         recent_entity_keys=recent_keys,
         recent_urls=recent_urls,
     )
+    clusters: list[dict[str, Any]] = []
+    dropped_published = 0
+    for cl in raw_clusters:
+        already_pub = bool(cl.pop("already_published_url", False))
+        if drop_published_urls and already_pub:
+            dropped_published += 1
+            continue
+        clusters.append(cl)
 
     ts = now_ts if now_ts is not None else time.time()
     tracks_cfg = config.get("tracks") or []
@@ -248,6 +257,7 @@ def cluster_and_rank(
     stats = {
         "raw_articles": len(raw_entries),
         "blocked_filtered": blocked_count,
+        "dropped_published_clusters": dropped_published,
         "unique_clusters": len(ranked),
         "candidate_count": len(candidates),
         "multi_source_clusters": sum(1 for c in ranked if c["resonance_count"] >= 2),

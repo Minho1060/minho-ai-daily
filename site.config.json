@@ -350,7 +350,8 @@
       "engineering": 96.0
     },
     "missing_heat_baseline": 0.45,
-    "cross_day_lookback_days": 4,
+    "cross_day_lookback_days": 30,
+    "drop_published_urls": true,
     "cross_day_penalty": 0.35,
     "candidate_pool_max": 250,
     "max_candidates_per_source": 25,

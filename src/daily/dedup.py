@@ -217,8 +217,10 @@ def deduplicate_entries(
         for idx in member_indices:
             m = entries[idx]
             nh = norm_heats[idx]
+            is_unpublished_url = 0 if (norm_urls[idx] and norm_urls[idx] in recent_url_set) else 1
             scored_members.append(
                 (
+                    is_unpublished_url,
                     1 if len(str(m.get("summary") or "")) >= 30 else 0,
                     TIER_PRIORITY.get(str(m.get("tier") or "media"), 1),
                     nh if nh is not None else 0.0,
@@ -227,7 +229,7 @@ def deduplicate_entries(
                 )
             )
         scored_members.sort(reverse=True)
-        rep_idx = scored_members[0][4]
+        rep_idx = scored_members[0][5]
         rep = entries[rep_idx]
 
         seen_sources: dict[str, dict[str, Any]] = {}
@@ -235,7 +237,7 @@ def deduplicate_entries(
         merged_urls: set[str] = set()
         hn_id = ""
 
-        for _, _, _, _, idx in scored_members:
+        for *_, idx in scored_members:
             m = entries[idx]
             merged_entities.update(entity_sets[idx])
             if norm_urls[idx]:
@@ -270,6 +272,7 @@ def deduplicate_entries(
             None,
         )
         seen_recently = bool((merged_entities & recent_keys) or (merged_urls & recent_url_set))
+        all_urls_published = bool(merged_urls) and merged_urls.issubset(recent_url_set)
 
         cluster: dict[str, Any] = {
             "title": str(rep.get("title") or "").strip(),
@@ -286,6 +289,7 @@ def deduplicate_entries(
             "entity_keys": sorted(merged_entities),
             "max_norm_heat": max_norm_heat,
             "seen_recently": seen_recently,
+            "already_published_url": all_urls_published,
         }
         if hn_id:
             cluster["hn_id"] = hn_id

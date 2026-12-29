@@ -96,7 +96,7 @@
   <rect class="act" x="976" y="216" width="12" height="26"/>
   <path class="call" d="M 276 220 L 973 220"/>
   <rect class="halo" x="510" y="206" width="232" height="12"/>
-  <text class="msg" x="626" y="216" text-anchor="middle">读取近 4 日归档账本与配置</text>
+  <text class="msg" x="626" y="216" text-anchor="middle">读取近 30 日归档账本与配置</text>
   <path class="back" d="M 976 239 L 279 239"/>
   <rect class="halo" x="510" y="226" width="232" height="12"/>
   <text class="ret" x="626" y="235" text-anchor="middle">返回已发布 URL 与实体键集合</text>

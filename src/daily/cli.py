@@ -14,6 +14,7 @@ from .curate import OpenAICompatClient, curate_with_llm, heuristic_curate
 from .enrich import enrich_candidates
 from .eval import render_eval_markdown, run_eval_suite
 from .models import BEIJING_TZ
+from .net import post_webhook_alert
 from .rank import cluster_and_rank, format_candidates_for_agent
 from .sources import collect_from_sources
 from .validate import validate_curated, validate_site
@@ -80,6 +81,7 @@ def _collect_payload(
     stats.update(
         {
             "live_sources": sum(1 for m in telemetry if m["status"] == "live"),
+            "degraded_sources": sum(1 for m in telemetry if m["status"] == "degraded"),
             "cached_sources": sum(1 for m in telemetry if m["status"] == "cached"),
             "failed_sources": sum(1 for m in telemetry if m["status"] == "failed"),
             "total_sources": len(telemetry),
@@ -93,6 +95,58 @@ def _collect_payload(
         "sources": telemetry,
         "candidates": candidates,
     }
+
+
+def report_source_health(
+    telemetry: list[dict[str, Any]],
+    target_date: str,
+    *,
+    send_webhook: bool = False,
+) -> None:
+    """Emit GitHub Actions warnings/summary and optional webhook alert for degraded or failed sources."""
+    abnormal = [m for m in telemetry if m.get("status") != "live"]
+    if not abnormal:
+        return
+
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        for m in abnormal:
+            st = str(m.get("status") or "unknown")
+            sname = str(m.get("source_name") or m.get("source_id") or "unknown")
+            note = str(m.get("note") or st).replace("\r", " ").replace("\n", " ")
+            print(f"::warning title=Source {st}: {sname}::{note}", flush=True)
+
+        summary_file = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+        if summary_file:
+            lines = [
+                f"### Source Health Warnings ({target_date})",
+                "",
+                "| Source | Status | Articles | Detail |",
+                "| :--- | :--- | ---: | :--- |",
+            ]
+            for m in abnormal:
+                sname = str(m.get("source_name") or m.get("source_id") or "").replace("|", "/")
+                st = str(m.get("status") or "")
+                cnt = int(m.get("article_count") or 0)
+                note = str(m.get("note") or "").replace("|", "/").replace("\n", " ")
+                lines.append(f"| {sname} | `{st}` | {cnt} | {note} |")
+            try:
+                with Path(summary_file).open("a", encoding="utf-8") as fh:
+                    fh.write("\n".join(lines) + "\n\n")
+            except OSError:
+                pass
+
+    webhook_url = os.environ.get("ALERT_WEBHOOK_URL", "").strip()
+    alert_targets = [m for m in abnormal if m.get("status") in ("degraded", "failed")]
+    if send_webhook and webhook_url and alert_targets:
+        msg_lines = [f"[Minho AI Daily] {target_date} 信源异常告警 ({len(alert_targets)} 项):"]
+        for m in alert_targets:
+            sname = str(m.get("source_name") or m.get("source_id") or "")
+            msg_lines.append(f"- [{m.get('status')}] {sname}: {m.get('note') or '无详情'}")
+        try:
+            post_webhook_alert(webhook_url, "\n".join(msg_lines))
+            print(f"[alert] sent source health alert via webhook ({len(alert_targets)} item(s))", file=sys.stderr)
+        except Exception as exc:
+            print(f"[alert] webhook notification failed: {exc}", file=sys.stderr)
 
 
 def cmd_collect(args: argparse.Namespace) -> int:
@@ -115,15 +169,17 @@ def cmd_collect(args: argparse.Namespace) -> int:
 
     st = payload["stats"]
     print(
-        f"[collect] {args.date}: live={st['live_sources']} cached={st['cached_sources']} "
-        f"failed={st['failed_sources']} / total={st['total_sources']} | "
+        f"[collect] {args.date}: live={st['live_sources']} degraded={st['degraded_sources']} "
+        f"cached={st['cached_sources']} failed={st['failed_sources']} / total={st['total_sources']} | "
         f"raw={st['raw_articles']} -> clusters={st['unique_clusters']} "
-        f"(resonance={st['multi_source_clusters']}) -> candidates={st['candidate_count']}",
+        f"(dropped_pub={st.get('dropped_published_clusters', 0)}, resonance={st['multi_source_clusters']}) "
+        f"-> candidates={st['candidate_count']}",
         file=sys.stderr,
     )
     for m in payload["sources"]:
         if m["status"] != "live":
             print(f"  - [{m['status']}] {m['source_id']} ({m['source_name']}): {m['note']}", file=sys.stderr)
+    report_source_health(payload["sources"], args.date, send_webhook=False)
     print(f"[collect] wrote {out_path}", file=sys.stderr)
 
     if args.dump_for_agent:
@@ -254,6 +310,10 @@ def cmd_run(args: argparse.Namespace) -> int:
         force_refresh=args.force,
         only_sources=only_ids,
     )
+    for m in cand_payload["sources"]:
+        if m["status"] != "live":
+            print(f"  - [{m['status']}] {m['source_id']} ({m['source_name']}): {m['note']}", file=sys.stderr)
+    report_source_health(cand_payload["sources"], args.date, send_webhook=True)
     cand_path = out_dir / "candidates.json"
     cand_path.write_text(json.dumps(cand_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

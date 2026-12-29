@@ -95,6 +95,7 @@ def ingest_day(
     telemetry = candidates_payload.get("sources") or []
     health = {
         "live_sources": sum(1 for m in telemetry if m.get("status") == "live"),
+        "degraded_sources": sum(1 for m in telemetry if m.get("status") == "degraded"),
         "cached_sources": sum(1 for m in telemetry if m.get("status") == "cached"),
         "failed_sources": sum(1 for m in telemetry if m.get("status") == "failed"),
         "total_sources": len(telemetry),
@@ -228,6 +229,7 @@ def build_static_site(data_dir: Path, site_dir: Path, config: dict[str, Any]) ->
                 "selected_count": st.get("selected_count", len(payload.get("items") or [])),
                 "trend_count": len(payload.get("trends") or []),
                 "live_sources": st.get("live_sources", 0),
+                "degraded_sources": st.get("degraded_sources", 0),
                 "cached_sources": st.get("cached_sources", 0),
                 "failed_sources": st.get("failed_sources", 0),
                 "total_sources": st.get("total_sources", 0),

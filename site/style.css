@@ -651,6 +651,16 @@ a:focus-visible {
   color: var(--text-muted);
 }
 
+.pop-sub-warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.pop-sub-fail {
+  color: var(--fail);
+  font-weight: 600;
+}
+
 .pop-item-note {
   margin: 4px 0 0;
   font-size: 11.5px;

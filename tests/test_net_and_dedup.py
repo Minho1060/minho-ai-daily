@@ -119,7 +119,7 @@ class TestNetAndDedup(unittest.TestCase):
         self.assertIn("arxiv:2612.14001", clusters[0]["entity_keys"])
         self.assertEqual(clusters[0]["primary_source"], "HF Daily Papers")
 
-    def test_cross_day_dedup_applies_penalty(self) -> None:
+    def test_cross_day_dedup_drops_exact_url_and_penalizes_followup_entity(self) -> None:
         config = load_config()
         now_dt = datetime(2026, 12, 24, 9, 0, 0, tzinfo=timezone.utc)
         iso = now_dt.isoformat()
@@ -127,8 +127,9 @@ class TestNetAndDedup(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             daily_dir = Path(tmp) / "daily"
             daily_dir.mkdir()
+            # Issue from 15 days ago (within 30-day lookback window, beyond old 4-day window)
             prev_day = {
-                "date": "2026-12-23",
+                "date": "2026-12-09",
                 "items": [
                     {
                         "id": "E001",
@@ -138,9 +139,10 @@ class TestNetAndDedup(unittest.TestCase):
                     }
                 ],
             }
-            (daily_dir / "2026-12-23.json").write_text(json.dumps(prev_day), encoding="utf-8")
+            (daily_dir / "2026-12-09.json").write_text(json.dumps(prev_day), encoding="utf-8")
 
             entries = [
+                # 1) Exact previously published URL -> must be hard-dropped
                 {
                     "title": "org/old-agent: Agent Harness Framework",
                     "url": "https://github.com/org/old-agent",
@@ -153,6 +155,20 @@ class TestNetAndDedup(unittest.TestCase):
                     "heat_unit": "stars",
                     "rank": 1,
                 },
+                # 2) Same entity (arxiv:2612.88888) with a brand-new external review URL -> kept + seen_recently penalty
+                {
+                    "title": "Benchmarking Paper 2612.88888 in Production Agent Loops",
+                    "url": "https://blog.example.com/agent-loop-postmortem",
+                    "summary": "Independent production postmortem evaluating arXiv:2612.88888 latency.",
+                    "date": iso,
+                    "source_id": "rss-simonwillison",
+                    "source_name": "Simon Willison",
+                    "tier": "engineering",
+                    "heat": None,
+                    "heat_unit": "",
+                    "rank": 1,
+                },
+                # 3) Completely fresh candidate
                 {
                     "title": "org/new-agent: Agent Harness Framework",
                     "url": "https://github.com/org/new-agent",
@@ -166,6 +182,20 @@ class TestNetAndDedup(unittest.TestCase):
                     "rank": 2,
                 },
             ]
+            # Also record arxiv:2612.88888 as published 10 days ago under its arxiv.org URL
+            prev_paper_day = {
+                "date": "2026-12-14",
+                "items": [
+                    {
+                        "id": "E002",
+                        "primary_url": "https://arxiv.org/abs/2612.88888",
+                        "entity_keys": ["arxiv:2612.88888"],
+                        "sources": [],
+                    }
+                ],
+            }
+            (daily_dir / "2026-12-14.json").write_text(json.dumps(prev_paper_day), encoding="utf-8")
+
             candidates, stats = cluster_and_rank(
                 entries,
                 config,
@@ -173,12 +203,18 @@ class TestNetAndDedup(unittest.TestCase):
                 data_daily_dir=daily_dir,
                 now_ts=now_dt.timestamp(),
             )
+            urls = [c["primary_url"] for c in candidates]
+            self.assertNotIn("https://github.com/org/old-agent", urls)
+            self.assertEqual(stats["dropped_published_clusters"], 1)
             self.assertEqual(len(candidates), 2)
             self.assertEqual(stats["seen_recently_clusters"], 1)
-            self.assertEqual(candidates[0]["primary_url"], "https://github.com/org/new-agent")
-            self.assertFalse(candidates[0]["seen_recently"])
-            self.assertTrue(candidates[1]["seen_recently"])
-            self.assertLess(candidates[1]["score"], candidates[0]["score"])
+            by_url = {c["primary_url"]: c for c in candidates}
+            self.assertFalse(by_url["https://github.com/org/new-agent"]["seen_recently"])
+            self.assertTrue(by_url["https://blog.example.com/agent-loop-postmortem"]["seen_recently"])
+            self.assertGreater(
+                by_url["https://blog.example.com/agent-loop-postmortem"]["score_parts"]["cross_day_penalty"],
+                0.0,
+            )
 
     def test_freshness_half_life_decay(self) -> None:
         now_dt = datetime(2026, 12, 24, 12, 0, 0, tzinfo=timezone.utc)
@@ -273,6 +309,103 @@ class TestNetAndDedup(unittest.TestCase):
             self.assertIn("尚未启用", empty_note or "")
         finally:
             wechat_mp.safe_fetch_text = orig_fetch
+
+    def test_wechat_mp_partial_failure_marks_degraded_and_uses_sub_cache(self) -> None:
+        from daily.cli import report_source_health
+
+        ok_json = json.dumps(
+            {
+                "items": [
+                    {
+                        "title": "腾讯技术工程：大模型推理服务调度实践",
+                        "url": "https://mp.weixin.qq.com/s/tx_ok_1",
+                        "summary": "详细介绍线上 KV Cache 调度策略。",
+                        "content_text": "详细介绍线上 KV Cache 调度策略与延迟优化经验。" * 10,
+                        "date_published": "2026-12-28T08:00:00+08:00",
+                    }
+                ]
+            },
+            ensure_ascii=False,
+        )
+        zf_json = json.dumps(
+            {
+                "items": [
+                    {
+                        "title": "Z Finance：算力资本开支与推理经济学",
+                        "url": "https://mp.weixin.qq.com/s/zf_ok_1",
+                        "summary": "深度拆解 AI Infra 商业闭环。",
+                        "content_text": "深度拆解 AI Infra 商业闭环与推理成本曲线。" * 10,
+                        "date_published": "2026-12-27T08:00:00+08:00",
+                    }
+                ]
+            },
+            ensure_ascii=False,
+        )
+
+        cfg = {
+            "sources": [
+                {
+                    "id": "wechat-mp",
+                    "type": "wechat_mp",
+                    "name": "微信公众号",
+                    "tier": "media",
+                    "enabled": True,
+                    "feed_base_url": "https://wemprss.example.com/feed",
+                    "accounts": [
+                        {"name": "腾讯技术工程", "feed_url": "https://bridge.example.com/tx.json", "enabled": True},
+                        {"name": "Z Finance", "feed_id": "MP_WXS_3077513391", "format": "json", "enabled": True},
+                    ],
+                }
+            ]
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_path = Path(tmp) / "sources_cache.json"
+            summary_md = Path(tmp) / "step_summary.md"
+            orig_fetch = wechat_mp.safe_fetch_text
+            try:
+                # Run 1: both accounts healthy -> status=live, per-account cache populated
+                def healthy_fetch(url, timeout=10.0, extra_headers=None):
+                    return zf_json if "MP_WXS_3077513391" in url else ok_json
+
+                wechat_mp.safe_fetch_text = healthy_fetch
+                entries_1, tel_1 = collect_from_sources(cfg, "2026-12-28", cache_path=cache_path, force_refresh=True)
+                self.assertEqual(len(entries_1), 2)
+                self.assertEqual(tel_1[0]["status"], "live")
+
+                # Run 2: we-mp-rss (Z Finance) fails with 401 -> status=degraded, Z Finance recovered from sub-cache
+                def degraded_fetch(url, timeout=10.0, extra_headers=None):
+                    if "MP_WXS_3077513391" in url:
+                        raise RuntimeError("HTTP 401 Unauthorized (we-mp-rss session expired)")
+                    return ok_json
+
+                wechat_mp.safe_fetch_text = degraded_fetch
+                entries_2, tel_2 = collect_from_sources(cfg, "2026-12-29", cache_path=cache_path, force_refresh=True)
+                self.assertEqual(len(entries_2), 2)
+                self.assertEqual(tel_2[0]["status"], "degraded")
+                self.assertIn("Z Finance", tel_2[0]["note"])
+                sub_by_name = {s["name"]: s for s in tel_2[0].get("sub_sources", [])}
+                self.assertEqual(sub_by_name["腾讯技术工程"]["status"], "live")
+                self.assertEqual(sub_by_name["Z Finance"]["status"], "cached")
+
+                # Verify GitHub Actions summary + optional webhook trigger on degraded status
+                with mock.patch("daily.cli.post_webhook_alert") as mock_hook:
+                    with mock.patch.dict(
+                        os.environ,
+                        {
+                            "GITHUB_ACTIONS": "true",
+                            "GITHUB_STEP_SUMMARY": str(summary_md),
+                            "ALERT_WEBHOOK_URL": "https://open.feishu.cn/open-apis/bot/v2/hook/test",
+                        },
+                        clear=False,
+                    ):
+                        report_source_health(tel_2, "2026-12-29", send_webhook=True)
+                    self.assertEqual(mock_hook.call_count, 1)
+                    self.assertIn("Z Finance", mock_hook.call_args[0][1])
+                self.assertTrue(summary_md.exists())
+                self.assertIn("degraded", summary_md.read_text(encoding="utf-8"))
+            finally:
+                wechat_mp.safe_fetch_text = orig_fetch
 
     def test_rss_preserves_full_content_and_strips_scripts(self) -> None:
         long_text = "Detailed engineering architecture analysis of KV cache sharing across transformer layers. " * 12
