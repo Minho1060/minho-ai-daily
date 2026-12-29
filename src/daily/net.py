@@ -24,6 +24,8 @@ USER_AGENT = (
 )
 
 FAKE_IP_NET = ipaddress.ip_network("198.18.0.0/15")
+TRUSTED_LOOPBACK_PROXY_DOMAINS = ("github.com", "githubusercontent.com")
+GITHUB_ACTIONS_EGRESS_PROXY_IP = "127.0.0.2"
 
 TRACKING_PARAM_PREFIXES = ("utm_", "spm", "scm", "hmsr", "spss", "fbclid", "gclid", "mc_")
 TRACKING_PARAM_EXACT = {"from", "ref", "source", "share"}
@@ -58,6 +60,49 @@ GITHUB_RESERVED_OWNERS = {
 }
 
 
+def _is_ip_literal(host: str) -> bool:
+    candidate = host.split("%", 1)[0].strip("[]")
+    try:
+        ipaddress.ip_address(candidate)
+        return True
+    except ValueError:
+        return False
+
+
+def _is_trusted_loopback_proxy_host(host_lower: str) -> bool:
+    clean = host_lower.rstrip(".")
+    return any(
+        clean == domain or clean.endswith(f".{domain}")
+        for domain in TRUSTED_LOOPBACK_PROXY_DOMAINS
+    )
+
+
+def _is_allowed_proxy_ip(
+    parsed: urllib.parse.ParseResult,
+    host_lower: str,
+    ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address,
+    is_ip_literal: bool,
+) -> bool:
+    if is_ip_literal:
+        return False
+    if ip_obj.version == 4 and ip_obj in FAKE_IP_NET:
+        return True
+    try:
+        port = parsed.port
+    except ValueError:
+        return False
+    if parsed.scheme != "https" or port not in (None, 443):
+        return False
+    if ip_obj.is_loopback and _is_trusted_loopback_proxy_host(host_lower):
+        return True
+    if (
+        os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
+        and str(ip_obj) == GITHUB_ACTIONS_EGRESS_PROXY_IP
+    ):
+        return True
+    return False
+
+
 def assert_public_host(url: str) -> None:
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme not in ("http", "https"):
@@ -65,8 +110,10 @@ def assert_public_host(url: str) -> None:
     host = parsed.hostname
     if not host:
         raise ValueError("URL missing hostname")
-    if host.lower() in ("localhost", "localhost.localdomain"):
+    host_lower = host.lower()
+    if host_lower in ("localhost", "localhost.localdomain"):
         raise PermissionError(f"Blocked loopback hostname: {host}")
+    is_ip_literal = _is_ip_literal(host)
 
     try:
         infos = socket.getaddrinfo(host, None)
@@ -84,7 +131,7 @@ def assert_public_host(url: str) -> None:
             or ip_obj.is_reserved
             or ip_obj.is_unspecified
         ):
-            if ip_obj.version == 4 and ip_obj in FAKE_IP_NET:
+            if _is_allowed_proxy_ip(parsed, host_lower, ip_obj, is_ip_literal):
                 continue
             raise PermissionError(f"SSRF guard blocked non-public address: {host} -> {ip_str}")
 

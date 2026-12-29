@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import json
+import os
+import socket
 import sys
 import tempfile
 import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 SRC_DIR = Path(__file__).resolve().parent.parent / "src"
 if str(SRC_DIR) not in sys.path:
@@ -24,13 +27,48 @@ class TestNetAndDedup(unittest.TestCase):
     def test_ssrf_guard_blocks_private_and_loopback(self) -> None:
         for bad in (
             "http://127.0.0.1/admin",
+            "https://127.0.0.2/admin",
             "http://localhost:8080/health",
             "http://192.168.1.10/status",
             "http://10.0.0.1/internal",
+            "http://198.18.0.1/admin",
             "file:///etc/passwd",
         ):
             with self.assertRaises((PermissionError, ValueError)):
                 assert_public_host(bad)
+
+    def test_ssrf_guard_allows_trusted_loopback_and_actions_egress_proxy(self) -> None:
+        loopback_info = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.2", 0))]
+        fake_ip_info = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("198.18.0.42", 0))]
+
+        # Trusted first-party GitHub HTTPS endpoints pass through loopback SNI proxies (e.g. 127.0.0.2:443)
+        with mock.patch("daily.net.socket.getaddrinfo", return_value=loopback_info):
+            assert_public_host("https://api.github.com/search/repositories?q=agent")
+            assert_public_host("https://raw.githubusercontent.com/org/repo/HEAD/README.md")
+
+            # Plain HTTP, non-443 ports, lookalike domains, and untrusted domains must still be blocked
+            for blocked in (
+                "http://api.github.com/search/repositories",
+                "https://api.github.com:8443/search/repositories",
+                "https://evilgithub.com/payload",
+                "https://github.com.evil.example/payload",
+                "https://untrusted.example.com/article",
+            ):
+                with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": ""}, clear=False):
+                    with self.assertRaises(PermissionError):
+                        assert_public_host(blocked)
+
+            # On GitHub Actions hosted runners, HCA outbound-proxy (127.0.0.2:443) is allowed for HTTPS domains
+            with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}, clear=False):
+                assert_public_host("https://huggingface.co/api/daily_papers")
+                with self.assertRaises(PermissionError):
+                    assert_public_host("http://huggingface.co/api/daily_papers")
+                with self.assertRaises(PermissionError):
+                    assert_public_host("https://127.0.0.2/internal")
+
+        # Fake-IP DNS (198.18.0.0/15) remains allowed for domain names
+        with mock.patch("daily.net.socket.getaddrinfo", return_value=fake_ip_info):
+            assert_public_host("https://openai.com/news/rss.xml")
 
     def test_normalize_url_strips_tracking_params(self) -> None:
         raw = "https://Example.COM/post/123/?utm_source=x&spm=abc&id=42&ref=hn"
