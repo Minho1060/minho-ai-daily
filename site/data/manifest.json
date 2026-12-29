@@ -1,9 +1,32 @@
 {
-  "generated_at": "2026-12-28 22:14:28",
-  "total_days": 4,
-  "total_items": 94,
-  "latest_date": "2026-12-28",
+  "generated_at": "2026-12-29 15:55:23",
+  "total_days": 5,
+  "total_items": 124,
+  "latest_date": "2026-12-29",
   "days": [
+    {
+      "date": "2026-12-29",
+      "weekday": "周二",
+      "update_time": "2026-12-29 15:54:38",
+      "curation_mode": "llm:gemini-3.8-flash",
+      "daily_take": "今日前沿呈现两极共振：底层科学智能领域，OpenAI放出8篇论文攻克千禧年BSD猜想并开源Lean形式化验证，展现了机器推理的理论高度；而在工程落地端，围绕闭源厂商信任危机引发的DeClaude反弹与客户端解耦正在加剧，倒逼Agent架构向主从事件调度、确定性安全防护及精细化成本路由系统全面演进。",
+      "selected_count": 30,
+      "trend_count": 3,
+      "live_sources": 17,
+      "cached_sources": 0,
+      "failed_sources": 0,
+      "total_sources": 17,
+      "track_counts": {
+        "Frontier": 3,
+        "Agent & Harness": 13,
+        "Agent Eval": 3,
+        "AI Infra": 6,
+        "Training & Post-Training": 4,
+        "RSI": 1,
+        "人文思考": 2,
+        "Diffusion & Multimodal": 5
+      }
+    },
     {
       "date": "2026-12-28",
       "weekday": "周一",

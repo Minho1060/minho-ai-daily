@@ -5,8 +5,15 @@
   <subtitle>聚焦 Agent · Eval · RSI · Training · Infra · 人文思考的每日多源 AI 账本</subtitle>
   <link href="https://minho1060.github.io/minho-ai-daily/feed/atom.xml" rel="self" />
   <link href="https://minho1060.github.io/minho-ai-daily/" rel="alternate" />
-  <updated>2026-12-28T14:14:28Z</updated>
+  <updated>2026-12-29T07:55:23Z</updated>
   <author><name>Minho</name></author>
+  <entry>
+    <id>https://minho1060.github.io/minho-ai-daily/#/2026-12-29</id>
+    <title>Minho AI Daily · 2026-12-29 周二</title>
+    <link href="https://minho1060.github.io/minho-ai-daily/#/2026-12-29" rel="alternate" />
+    <updated>2026-12-29T01:00:00Z</updated>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Daily Take:&lt;/strong&gt; 今日前沿呈现两极共振：底层科学智能领域，OpenAI放出8篇论文攻克千禧年BSD猜想并开源Lean形式化验证，展现了机器推理的理论高度；而在工程落地端，围绕闭源厂商信任危机引发的DeClaude反弹与客户端解耦正在加剧，倒逼Agent架构向主从事件调度、确定性安全防护及精细化成本路由系统全面演进。&lt;/p&gt;&lt;h3&gt;Top Picks&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://www.qbitai.com/2026/12/519877.html&quot;&gt;&lt;strong&gt;[Paper] OpenAI连发8篇论文宣称证明千禧年难题BSD猜想并附Lean形式化代码&lt;/strong&gt;&lt;/a&gt; (Frontier) — OpenAI在GitHub发布8篇数学论文及对应Lean形式化证明代码，宣称构建综合算术上同调新理论，完整证明有理数域上的强BSD猜想，并将结论推广至高维阿贝尔簇与一般数域。&lt;br/&gt;&lt;em&gt;Note: AI在形式化数学验证和高阶理论构造上的实质突破，提供可机检的Lean代码消除了大模型在严谨推理中的幻觉争议。&lt;/em&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://www.qbitai.com/2026/12/519897.html&quot;&gt;&lt;strong&gt;[Engineering] MiniMax揭秘Bunny架构：单主对话事件驱动统筹20项并行任务&lt;/strong&gt;&lt;/a&gt; (Agent &amp;amp; Harness) — MiniMax公布AI管家Bunny架构，通过事件驱动的收发件箱机制解耦协调与执行。主对话处理派单与零Token本地验收，后台独立推进代码与工具任务，Token消耗比达1:9，人机交互注意力开销降低20%至68%。&lt;br/&gt;&lt;em&gt;Note: 针对长期会话与多任务并行的优秀Harness实现，通过严格的状态账本实现无常驻推理的Always-On管理。&lt;/em&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;http://arxiv.org/abs/2612.44623v1&quot;&gt;&lt;strong&gt;[Paper] AgentGo提出基于控制流图编译与Z3求解的路径导向测试框架&lt;/strong&gt;&lt;/a&gt; (Agent Eval / Agent &amp;amp; Harness) — 针对非结构化SOP指令验证难题，AgentGo将Agent工作流编译为控制流图，借助Z3求解分支守卫合成测试Prompt。经269项指令与4808次实测，目标覆盖率提升30.2%，错误发现率提升2.07倍。&lt;br/&gt;&lt;em&gt;Note: 将传统软件工程的形式化路径测试与可满足性求解器引入Agent执行流验证，填补了自然语言工作流边界测试的空白。&lt;/em&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://www.qbitai.com/2026/12/519915.html&quot;&gt;&lt;strong&gt;[Engineering] JiuwenRouter登顶双路由榜：任务相对优势建模节省66.5%成本&lt;/strong&gt;&lt;/a&gt; (AI Infra) — openJiuwen发布JiuwenRouter，通过预测不同模型在各题型上的相对优势与费用进行动态路由。在LLMRouterBench上以66.25%的均分超越最强单模型并节省66.54%费用，在SWE-bench Verified子集以80%解决率获得最低开销。&lt;br/&gt;&lt;em&gt;Note: 拒绝盲目选用最强模型，基于帕累托前沿做细粒度边际收益权衡，是模型调用降本增效的关键工业路线。&lt;/em&gt;&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Trends&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;闭源信任危机催化开源解耦与本地化环境重塑&lt;/strong&gt;: 以Claude Desktop内置检测组件Umber Finch引发的争议为爆发点，开发者对强闭源厂商的数据审计与环境审查产生了强烈反弹。社区正在通过开源客户端（如Agent WeChat）、独立检测脚本以及多平台多模型自由切换的编排套件，加速夺回对本地运行环境与私域通信协议的绝对控制权。&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Agent框架演进聚焦长程事件驱动与确定性安全防御&lt;/strong&gt;: 智能体系统从单一提示词对话向支持数十项任务并行的事件驱动架构蜕进。随之而来的跨技能数据泄露与越权风险，推动业界转向ACFG形式化路径测试、双向依赖追踪以及动静结合的实时安全监督Agent，确保自主调用在预设业务与隐私约束内执行。&lt;/li&gt;&lt;li&gt;&lt;strong&gt;后训练与推理路由步入以任务为中心的成本极限压榨期&lt;/strong&gt;: 企业Token预算消耗失衡迫使工程界将重心转向ROI治理。从基于帕累托前沿的动态模型路由（在保持高胜率下大幅压缩开销），到强化学习中的动态Rollout预算分配与纠错蒸馏，以更小模型、更少交互换取更高任务收益成为主导范式。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
   <entry>
     <id>https://minho1060.github.io/minho-ai-daily/#/2026-12-28</id>
     <title>Minho AI Daily · 2026-12-28 周一</title>
