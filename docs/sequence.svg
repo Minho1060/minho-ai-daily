@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="760" viewBox="0 0 1080 760" role="img" aria-labelledby="title desc">
+  <title id="title">Minho AI Daily 每日构建时序</title>
+  <desc id="desc">极简运行时序图：08:30 常驻 we-mp-rss 预同步公众号；09:00 触发核心流水线，依次读取历史归档、并发拉取多源信号、调用 Google Gemini API 完成 Stage 1 初筛与按需正文补抓及 Stage 2 门禁修复，最终回填编译并推送至 GitHub 仓库与 Pages。</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrAcc" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+    <style>
+      .bg { fill: #fbfcfe; stroke: #e2e8f0; stroke-width: 1; rx: 12; }
+      .actor { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.25; rx: 8; }
+      .actorHub { fill: #f0f9ff; stroke: #0284c7; stroke-width: 1.6; rx: 8; }
+      .life { stroke: #dce3ed; stroke-width: 1.4; stroke-dasharray: 5 5; }
+      .act { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.2; rx: 2.5; }
+      .actHub { fill: #e0f2fe; stroke: #0284c7; stroke-width: 1.3; rx: 2.5; }
+      .frame { fill: none; stroke: #cbd5e1; stroke-width: 1.2; stroke-dasharray: 5 4; rx: 8; }
+      .frameTag { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; rx: 5; }
+      .note { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; rx: 6; }
+      .halo { fill: #fbfcfe; opacity: 0.95; }
+
+      .t1 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13px; fill: #64748b; }
+      .ah { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .as { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #64748b; }
+      .msg { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.8px; font-weight: 600; fill: #1e293b; }
+      .ret { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.2px; fill: #64748b; }
+      .ft { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #475569; }
+
+      .call { stroke: #334155; stroke-width: 1.4; fill: none; marker-end: url(#arr); }
+      .callAcc { stroke: #0284c7; stroke-width: 1.5; fill: none; marker-end: url(#arrAcc); }
+      .back { stroke: #64748b; stroke-width: 1.25; stroke-dasharray: 4 4; fill: none; marker-end: url(#arrMuted); }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0.5" y="0.5" width="1079" height="759"/>
+
+  <!-- Header -->
+  <text class="t1" x="36" y="40">每日构建与外部交互时序</text>
+  <text class="sub" x="36" y="62">常驻网关定时预同步公众号，09:00 无状态流水线拉取多源、完成双阶段模型策展并发布静态产物</text>
+
+  <!-- Actors (centers: 96, 270, 448, 626, 804, 982) -->
+  <rect class="actor" x="28" y="84" width="136" height="50"/>
+  <text class="ah" x="96" y="106" text-anchor="middle">定时调度 / CLI</text>
+  <text class="as" x="96" y="123" text-anchor="middle">09:00 CST 触发</text>
+
+  <rect class="actorHub" x="200" y="84" width="140" height="50"/>
+  <text class="ah" x="270" y="106" text-anchor="middle">核心流水线</text>
+  <text class="as" x="270" y="123" text-anchor="middle">Minho AI Daily</text>
+
+  <rect class="actor" x="378" y="84" width="140" height="50"/>
+  <text class="ah" x="448" y="106" text-anchor="middle">we-mp-rss</text>
+  <text class="as" x="448" y="123" text-anchor="middle">常驻公众号网关</text>
+
+  <rect class="actor" x="556" y="84" width="140" height="50"/>
+  <text class="ah" x="626" y="106" text-anchor="middle">公开信源与网页</text>
+  <text class="as" x="626" y="123" text-anchor="middle">API · RSS · 仓库</text>
+
+  <rect class="actor" x="734" y="84" width="140" height="50"/>
+  <text class="ah" x="804" y="106" text-anchor="middle">Google Gemini</text>
+  <text class="as" x="804" y="123" text-anchor="middle">双模型兼容服务</text>
+
+  <rect class="actor" x="912" y="84" width="140" height="50"/>
+  <text class="ah" x="982" y="106" text-anchor="middle">GitHub 归档与 Pages</text>
+  <text class="as" x="982" y="123" text-anchor="middle">仓库账本 · 静态站</text>
+
+  <!-- Lifelines -->
+  <line class="life" x1="96" y1="134" x2="96" y2="730"/>
+  <line class="life" x1="270" y1="134" x2="270" y2="730"/>
+  <line class="life" x1="448" y1="134" x2="448" y2="730"/>
+  <line class="life" x1="626" y1="134" x2="626" y2="730"/>
+  <line class="life" x1="804" y1="134" x2="804" y2="730"/>
+  <line class="life" x1="982" y1="134" x2="982" y2="730"/>
+
+  <!-- Pre-sync on we-mp-rss -->
+  <rect class="act" x="442" y="148" width="12" height="34"/>
+  <path class="call" d="M 454 153 L 486 153 L 486 164 L 457 164"/>
+  <path class="back" d="M 454 170 L 486 170 L 486 179 L 457 179"/>
+  <rect class="halo" x="494" y="149" width="256" height="30"/>
+  <text class="msg" x="500" y="162">08:30 定时增量同步订阅公众号</text>
+  <text class="ret" x="500" y="176">落盘数据库，就绪鉴权 Atom 流</text>
+
+  <!-- Main Activation L1 & L2 -->
+  <rect class="act" x="90" y="194" width="12" height="532"/>
+  <rect class="actHub" x="264" y="200" width="12" height="522"/>
+
+  <!-- 1. Trigger -->
+  <path class="call" d="M 102 202 L 261 202"/>
+  <text class="msg" x="182" y="195" text-anchor="middle">① 触发每日构建</text>
+
+  <!-- 1b. Read recent 4-day archive -->
+  <rect class="act" x="976" y="216" width="12" height="26"/>
+  <path class="call" d="M 276 220 L 973 220"/>
+  <rect class="halo" x="510" y="206" width="232" height="12"/>
+  <text class="msg" x="626" y="216" text-anchor="middle">读取近 4 日归档账本与配置</text>
+  <path class="back" d="M 976 239 L 279 239"/>
+  <rect class="halo" x="510" y="226" width="232" height="12"/>
+  <text class="ret" x="626" y="235" text-anchor="middle">返回已发布 URL 与实体键集合</text>
+
+  <!-- Frame: Collection -->
+  <rect class="frame" x="192" y="256" width="504" height="122"/>
+  <rect class="frameTag" x="192" y="256" width="204" height="19"/>
+  <text class="ft" x="202" y="269">并发采集 · SSRF 防护与缓存降级</text>
+
+  <!-- 2a. we-mp-rss -->
+  <rect class="act" x="442" y="286" width="12" height="26"/>
+  <path class="call" d="M 276 290 L 439 290"/>
+  <text class="msg" x="358" y="284" text-anchor="middle">② 拉取鉴权 Atom 流</text>
+  <path class="back" d="M 442 309 L 279 309"/>
+  <text class="ret" x="358" y="304" text-anchor="middle">返回公众号文章与全文</text>
+
+  <!-- 2b. Public sources -->
+  <rect class="act" x="620" y="336" width="12" height="26"/>
+  <path class="call" d="M 276 340 L 617 340"/>
+  <rect class="halo" x="342" y="326" width="212" height="12"/>
+  <text class="msg" x="448" y="336" text-anchor="middle">8 线程并发请求 API 与 RSS 信源</text>
+  <path class="back" d="M 620 359 L 279 359"/>
+  <rect class="halo" x="336" y="346" width="224" height="12"/>
+  <text class="ret" x="448" y="355" text-anchor="middle">返回原始条目（超时源回退磁盘缓存）</text>
+
+  <!-- Local Dedup & Pre-rank -->
+  <rect class="note" x="204" y="390" width="388" height="25"/>
+  <text class="msg" x="398" y="407" text-anchor="middle">本地热度归一化 → 并查集跨语言去重 → 公平预排生成无 URL 候选池</text>
+
+  <!-- 3. Stage 1 LLM -->
+  <rect class="act" x="798" y="432" width="12" height="28"/>
+  <path class="callAcc" d="M 276 436 L 795 436"/>
+  <rect class="halo" x="382" y="422" width="308" height="12"/>
+  <text class="msg" x="536" y="432" text-anchor="middle">③ Stage 1 全量初筛（gemini-3.5-flash-lite · ~220 簇标题）</text>
+  <path class="back" d="M 798 457 L 279 457"/>
+  <rect class="halo" x="396" y="444" width="280" height="12"/>
+  <text class="ret" x="536" y="453" text-anchor="middle">返回 35–45 入围短 ID + 3–5 条全盘宏观观察</text>
+
+  <!-- 4. Enrich -->
+  <rect class="act" x="620" y="480" width="12" height="28"/>
+  <path class="call" d="M 276 484 L 617 484"/>
+  <rect class="halo" x="322" y="470" width="252" height="12"/>
+  <text class="msg" x="448" y="480" text-anchor="middle">④ 对正文 &lt;400 字入围条目并发补抓原文</text>
+  <path class="back" d="M 620 505 L 279 505"/>
+  <rect class="halo" x="338" y="492" width="220" height="12"/>
+  <text class="ret" x="448" y="501" text-anchor="middle">返回清洗后深文本摘录（≤1600 字）</text>
+
+  <!-- Frame: Stage 2 & Repair Loop -->
+  <rect class="frame" x="192" y="522" width="636" height="114"/>
+  <rect class="frameTag" x="192" y="522" width="224" height="19"/>
+  <text class="ft" x="202" y="535">定长修复环 ≤ 2 轮 · 规范化与反幻觉门禁</text>
+
+  <!-- 5a. Stage 2 Curation -->
+  <rect class="act" x="798" y="552" width="12" height="26"/>
+  <path class="callAcc" d="M 276 556 L 795 556"/>
+  <rect class="halo" x="366" y="542" width="340" height="12"/>
+  <text class="msg" x="536" y="552" text-anchor="middle">⑤ Stage 2 深读精编（gemini-3.8-flash · 宏观观察 + 深文本）</text>
+  <path class="back" d="M 798 575 L 279 575"/>
+  <rect class="halo" x="406" y="562" width="260" height="12"/>
+  <text class="ret" x="536" y="571" text-anchor="middle">返回结构化日报草案（头版 · 趋势 · 精选）</text>
+
+  <!-- 5b. Conditional Repair -->
+  <rect class="act" x="798" y="598" width="12" height="26"/>
+  <path class="call" d="M 276 602 L 795 602"/>
+  <rect class="halo" x="382" y="588" width="308" height="12"/>
+  <text class="msg" x="536" y="598" text-anchor="middle">[门禁未通过时] 仅携最新校验错误请求定向修复</text>
+  <path class="back" d="M 798 621 L 279 621"/>
+  <rect class="halo" x="422" y="608" width="228" height="12"/>
+  <text class="ret" x="536" y="617" text-anchor="middle">返回通过门禁的短 ID 日报 JSON</text>
+
+  <!-- Local Step 6: Backfill & Build -->
+  <rect class="note" x="204" y="646" width="398" height="25"/>
+  <text class="msg" x="403" y="663" text-anchor="middle">⑥ 按短 ID 回填真实 URL 与热度 → 编译静态站、月分片索引与 Atom 源</text>
+
+  <!-- 7. Push & Deploy -->
+  <rect class="act" x="976" y="684" width="12" height="26"/>
+  <path class="call" d="M 276 688 L 973 688"/>
+  <rect class="halo" x="490" y="674" width="272" height="12"/>
+  <text class="msg" x="626" y="684" text-anchor="middle">⑦ 推送每日归档账本并部署 GitHub Pages</text>
+  <path class="back" d="M 976 707 L 279 707"/>
+  <rect class="halo" x="502" y="694" width="248" height="12"/>
+  <text class="ret" x="626" y="703" text-anchor="middle">确认归档入库，静态站点与订阅源生效</text>
+
+  <!-- Final Return to Trigger -->
+  <path class="back" d="M 264 720 L 105 720"/>
+  <text class="ret" x="184" y="714" text-anchor="middle">返回构建结果</text>
+</svg>
