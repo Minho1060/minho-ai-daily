@@ -1,9 +1,33 @@
 {
-  "generated_at": "2026-12-29 17:36:25",
-  "total_days": 5,
-  "total_items": 124,
-  "latest_date": "2026-12-29",
+  "generated_at": "2026-12-30 15:40:04",
+  "total_days": 6,
+  "total_items": 151,
+  "latest_date": "2026-12-30",
   "days": [
+    {
+      "date": "2026-12-30",
+      "weekday": "周三",
+      "update_time": "2026-12-30 15:39:18",
+      "curation_mode": "llm:gemini-3.8-flash",
+      "daily_take": "今日技术主线集中在两端：底层推理与后训练正在打破全量计算范式，从无梯度权重直写、局部动作修复（FocalRL）到投机采样加速；而在应用层，世界模型与视频生成正从纯扩散网络转向可执行代码驱动与音画流式直出，系统边界全面重构。",
+      "selected_count": 27,
+      "trend_count": 3,
+      "live_sources": 17,
+      "degraded_sources": 0,
+      "cached_sources": 0,
+      "failed_sources": 0,
+      "total_sources": 17,
+      "track_counts": {
+        "RSI": 3,
+        "Training & Post-Training": 3,
+        "Agent & Harness": 10,
+        "Diffusion & Multimodal": 9,
+        "Frontier": 4,
+        "AI Infra": 7,
+        "Agent Eval": 9,
+        "人文思考": 1
+      }
+    },
     {
       "date": "2026-12-29",
       "weekday": "周二",
