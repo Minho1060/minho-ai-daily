@@ -1,9 +1,32 @@
 {
-  "generated_at": "2026-12-30 15:40:04",
-  "total_days": 6,
-  "total_items": 151,
-  "latest_date": "2026-12-30",
+  "generated_at": "2026-12-31 15:44:31",
+  "total_days": 7,
+  "total_items": 176,
+  "latest_date": "2026-12-31",
   "days": [
+    {
+      "date": "2026-12-31",
+      "weekday": "周四",
+      "update_time": "2026-12-31 15:43:36",
+      "curation_mode": "llm:gemini-3.8-flash",
+      "daily_take": "具身基座模型正在通过端到端执行延迟与高节拍长程实操构筑专用护城河，强力回击通用基础模型直接控制机器人的推理延迟瓶颈。与此同时，多模态交互全速迈向视听全双工与毫秒级决策路由，而在底层基础设施侧，以伴生式分布式缓存破解注意力内存墙成为大模型推理降本增效的核心共识。",
+      "selected_count": 25,
+      "trend_count": 3,
+      "live_sources": 17,
+      "degraded_sources": 0,
+      "cached_sources": 0,
+      "failed_sources": 0,
+      "total_sources": 17,
+      "track_counts": {
+        "Diffusion & Multimodal": 15,
+        "Frontier": 4,
+        "AI Infra": 4,
+        "Agent Eval": 4,
+        "Agent & Harness": 9,
+        "RSI": 3,
+        "Training & Post-Training": 2
+      }
+    },
     {
       "date": "2026-12-30",
       "weekday": "周三",
