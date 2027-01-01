@@ -1,9 +1,33 @@
 {
-  "generated_at": "2026-12-31 15:44:31",
-  "total_days": 7,
-  "total_items": 176,
-  "latest_date": "2026-12-31",
+  "generated_at": "2027-01-01 15:54:27",
+  "total_days": 8,
+  "total_items": 203,
+  "latest_date": "2027-01-01",
   "days": [
+    {
+      "date": "2027-01-01",
+      "weekday": "周五",
+      "update_time": "2027-01-01 15:53:43",
+      "curation_mode": "llm:gemini-3.8-flash",
+      "daily_take": "新年首日模型演进呈现底层推理与复杂环境执行并进的态势。开源阵营在稀疏架构与硬件潜能压榨上取得进展，River-1-Base 验证了超高稀疏度 MoE 训练可行性。同时，Agent 评测与后训练加速从单步玩具任务转向真实多会话环境与扰动抗性，具身与世界模型则在端侧全双工与多策略协同中探索落地边界。",
+      "selected_count": 27,
+      "trend_count": 3,
+      "live_sources": 17,
+      "degraded_sources": 0,
+      "cached_sources": 0,
+      "failed_sources": 0,
+      "total_sources": 17,
+      "track_counts": {
+        "Frontier": 3,
+        "AI Infra": 6,
+        "Agent Eval": 3,
+        "Agent & Harness": 11,
+        "Training & Post-Training": 3,
+        "RSI": 5,
+        "Diffusion & Multimodal": 9,
+        "人文思考": 1
+      }
+    },
     {
       "date": "2026-12-31",
       "weekday": "周四",
