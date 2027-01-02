@@ -1,0 +1,1454 @@
+{
+  "schema_version": "1.0",
+  "date": "2027-01-02",
+  "weekday": "周六",
+  "update_time": "2027-01-02 15:33:01",
+  "curation_mode": "llm:gemini-3.8-flash",
+  "daily_take": "2027年开年AI工程加速迈入系统化与自主闭环阶段。以循环工具链（Tools in a loop）与智能体集群为核心的范式演进，推动物理模拟、全双工语音及场景重建全面走向代码生成与自我修正闭环。与此同时，推理基础设施从无脑堆卡转向在纯PCIe等严苛硬件与生产SLA约束下榨取真实经济利润，端侧推理与安全评测门禁的配合正重塑系统工程底座。",
+  "stats": {
+    "raw_articles": 238,
+    "blocked_filtered": 0,
+    "dropped_published_clusters": 60,
+    "unique_clusters": 172,
+    "candidate_count": 172,
+    "multi_source_clusters": 2,
+    "seen_recently_clusters": 1,
+    "live_sources": 17,
+    "degraded_sources": 0,
+    "cached_sources": 0,
+    "failed_sources": 0,
+    "total_sources": 17,
+    "stage1_used": true,
+    "stage1_model": "gemini-3.5-flash-lite",
+    "stage1_shortlist_count": 35,
+    "enriched_count": 11,
+    "llm_prompt_tokens": 52818,
+    "llm_completion_tokens": 14097,
+    "llm_thinking_tokens": 0,
+    "llm_total_tokens": 66915,
+    "selected_count": 31,
+    "track_counts": {
+      "Agent & Harness": 15,
+      "Frontier": 5,
+      "Diffusion & Multimodal": 12,
+      "AI Infra": 13,
+      "Agent Eval": 5,
+      "人文思考": 2,
+      "Training & Post-Training": 7,
+      "RSI": 2
+    }
+  },
+  "top_picks": [
+    {
+      "id": "E053",
+      "kind": "Paper",
+      "tracks": [
+        "RSI",
+        "Agent & Harness"
+      ],
+      "title": "多Agent集群通过下帧预测错误驱动物理模拟器代码进化与机器人全身控制",
+      "summary": "研究提出利用Agent Swarms最小化真实机器人视频的下一帧预测误差，在近1万小时的智能体自主运行中直接重写模拟器物理求解器源码。进化出的仿真引擎在图像指标与AI评测上超越Cosmos 3 Super，在40项机器人全身控制中超越VLA与WAM模型。",
+      "note": "从单纯的权重梯度优化迈入符号化代码闭环自我改进（RSI），完成了从像素到可解释物理世界模型的飞跃。",
+      "primary_url": "http://arxiv.org/abs/2612.51061v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Lunjun Zhang, Jimmy Ba",
+      "published_at": "2026-12-31T18:17:47+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.51061"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.51061v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E113",
+      "kind": "Open Source",
+      "tracks": [
+        "Diffusion & Multimodal",
+        "Agent & Harness"
+      ],
+      "title": "蚂蚁开源LLaDA3.0-Live全双工语音模型：双轨并行架构使打断与续聊延迟均低于1秒",
+      "summary": "蚂蚁开源LLaDA3.0-Live模型，总参数7.9B（激活1.3B），采用流式音频编码器结合Thinker-Talker双轨架构。在AAIndex全双工对话评测中获得94.3分，接话、打断与插话续聊平均延迟均压缩至1秒以内，并支持挂载桌面Agent执行交互。",
+      "note": "双轨并行流式架构打破了回合制语音助手的迟钝感，其低于1秒的打断能力为实时智能体交互设定了新标准。",
+      "primary_url": "https://www.qbitai.com/2027/01/520456.html",
+      "primary_source": "量子位",
+      "tier": "media",
+      "author": "田, 晏林",
+      "published_at": "2027-01-01T07:31:09+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-qbitai",
+          "name": "量子位",
+          "url": "https://www.qbitai.com/2027/01/520456.html",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "media"
+        }
+      ]
+    },
+    {
+      "id": "E111",
+      "kind": "Open Source",
+      "tracks": [
+        "AI Infra",
+        "Agent & Harness"
+      ],
+      "title": "是石科技开源生产级推理引擎Meta-Infer：559处补丁主攻纯PCIe集群Agent长文本SLA",
+      "summary": "Meta-Stone开源包含559处线上补丁的Meta-Infer引擎，针对无NVLink的纯PCIe服务器优化长上下文KV Cache重用。实测在真实编程Agent流量下，单机每月可抠出高额结余，在严格的TTFT中位数4秒及TPOT P99小于40毫秒约束下承接商用请求。",
+      "note": "打破了以往只追求纸面吞吐的测评惯例，从首字延迟、字间抖动与硬件租金测算出发，提供了扎实的工程底座。",
+      "primary_url": "https://www.qbitai.com/2027/01/520603.html",
+      "primary_source": "量子位",
+      "tier": "media",
+      "author": "听雨",
+      "published_at": "2027-01-01T08:22:55+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-qbitai",
+          "name": "量子位",
+          "url": "https://www.qbitai.com/2027/01/520603.html",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "media"
+        }
+      ]
+    },
+    {
+      "id": "E008",
+      "kind": "Open Source",
+      "tracks": [
+        "Agent Eval",
+        "Agent & Harness"
+      ],
+      "title": "英伟达开源SkillEvaluator：面向Agent技能与插件的多层级安全与质量评估门禁",
+      "summary": "英伟达推出SkillEvaluator框架，内置500多条静态规则与检测模式，无需LLM API即可对Agent技能文件夹执行质量门禁、安全漏洞扫描、Harness兼容性校验与语义重叠检测，并在全层级流水线中自动生成合成评测集与无技能对照实验。",
+      "note": "为当前杂乱的Agent Skills生态建立了工业级CI自动化评测标尺，解决了技能污染、语义重复与潜在执行越权问题。",
+      "primary_url": "https://github.com/NVIDIA/SkillEvaluator",
+      "primary_source": "GitHub Hot AI",
+      "tier": "opensource",
+      "author": "NVIDIA",
+      "published_at": "",
+      "resonance_count": 1,
+      "heat_badge": "177 stars today",
+      "entity_keys": [
+        "github:nvidia/skillevaluator"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "github-hot",
+          "name": "GitHub Hot AI",
+          "url": "https://github.com/NVIDIA/SkillEvaluator",
+          "heat": 177,
+          "heat_unit": "stars today",
+          "tier": "opensource"
+        }
+      ]
+    }
+  ],
+  "trends": [
+    {
+      "title": "从拟合视频表征转向通过Agent集群演化符号物理定律",
+      "body": "研究范式正从依靠神经网络权重直接拟合物理世界的暗箱模型，跨越至由Agent Swarm驱动的符号化与代码化物理演进。智能体通过多轮长程规划与代码重写，能够将视频观测直接转化为可验证、可微分且具备实机控制能力的物理仿真引擎，形成从像素到物理代码的自闭环演变。",
+      "evidence_ids": [
+        "E053",
+        "E036",
+        "E004"
+      ]
+    },
+    {
+      "title": "端侧全双工与多模态交互重构语音与空间智能管线",
+      "body": "语音模型正彻底摆脱回合制半双工限制，通过流式架构结合扩散与自回归机制，在低延迟打断与并发委派上达到高拟真度，甚至完全在本地设备或机器人边缘端闭环部署；这一端侧即时响应范式正与多模态空间重建深度结合，打通物理交互通道。",
+      "evidence_ids": [
+        "E113",
+        "E025",
+        "E003"
+      ]
+    },
+    {
+      "title": "AI Infra转向极端硬件条件下的真实商业交付与生产SLA验证",
+      "body": "推理基础设施不再仅凭脱离实际的峰值吞吐量讲故事，而是开始针对无NVLink互联的纯PCIe低成本集群、长上下文KV重用和多轮会话服务质量（TTFT与TPOT）进行深挖，代码开源与工程补丁落地直接以单机服务器盈亏平衡线为衡量准则。",
+      "evidence_ids": [
+        "E111",
+        "E007",
+        "E024"
+      ]
+    },
+    {
+      "title": "Agent技能扩展从Prompt拼接走向严格的自动化CI门禁与鲁棒评测",
+      "body": "针对智能体插件、工具调用及多Agent交互的脆弱性，行业正在建立标准化的自动化CI验证与静态规则扫描管线。在面对上下文操纵与隐式评分偏移时，仅靠模型自我解释已无法提供保障，推动评测工具链向无监督探针与多层级质量门禁演进。",
+      "evidence_ids": [
+        "E008",
+        "E015",
+        "E044"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "E002",
+      "kind": "Builder Signal",
+      "tracks": [
+        "Agent & Harness",
+        "Frontier"
+      ],
+      "title": "Simon Willison年度复盘：2026是循环工具Agent落地与软件工程重塑之年",
+      "summary": "文章系统复盘了2026年大模型领域的关键跃迁，指出Agent在定义上收敛为围绕目标在循环中调用工具，并深入阐述了Agent Swarm协作、递归自我改进初现以及软件工程中超过95%代码由AI生成的常态化变革。",
+      "note": "对过去一年Agent范式收敛至'tools in a loop'的系统总结，为2027年工程演进提供了清晰的框架参照。",
+      "primary_url": "https://simonwillison.net/2027/Jan/1/2026-in-llms",
+      "primary_source": "Simon Willison",
+      "tier": "engineering",
+      "author": "",
+      "published_at": "2027-01-01T23:58:18+00:00",
+      "resonance_count": 2,
+      "heat_badge": "188 pts",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-simonwillison",
+          "name": "Simon Willison",
+          "url": "https://simonwillison.net/2027/Jan/1/2026-in-llms",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "engineering"
+        },
+        {
+          "source_id": "hn-frontpage",
+          "name": "Hacker News",
+          "url": "https://simonwillison.net/2027/Jan/1/2026-in-llms",
+          "heat": 188,
+          "heat_unit": "pts",
+          "tier": "community"
+        }
+      ]
+    },
+    {
+      "id": "E003",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness",
+        "Diffusion & Multimodal"
+      ],
+      "title": "研究揭示机器人代码Agent在几何偏差下的增量视觉反馈自适应机制",
+      "summary": "针对机器人代码Agent在传感器标定与几何深度误差下容易失效的问题，研究发现Agent在目标坐标缺失或系统性偏移时仍可完成任务，其鲁棒性主要来源于采取短步长增量移动，并通过频繁视觉反馈动态修正轨迹。",
+      "note": "证明了高频视觉闭环反馈比依赖绝对空间先验具备更高的几何容错率，对机器人具身策略设计有重要启发。",
+      "primary_url": "http://arxiv.org/abs/2612.51095v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Qingxiang Zhu, Junjie Lu, Chuheng Zhang",
+      "published_at": "2026-12-31T18:32:10+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.51095"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.51095v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E004",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness",
+        "Diffusion & Multimodal"
+      ],
+      "title": "ReconViaGen-Agent：免训练微调提升开源VLM可编辑室内场景重建能力",
+      "summary": "提出结合专用3D目标姿态模型与编码智能体的重建框架，构建包含6.1万物体姿态标注的ReconSceneNet数据集，让开源VLM专注于结构与光照布局，在ScanNet++上提升了DeepSeek-V4.1-Flash与Mistral 5 Flash的渲染质量和深度精度。",
+      "note": "将复杂刚体生成剥离给专用模块、保留VLM高层编排与代码修正的解耦设计，是开源VLM弥补几何短板的有效路径。",
+      "primary_url": "https://huggingface.co/papers/2612.48539",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Yingbo Xiao, Zhenyu Li, Bin Hu",
+      "published_at": "2026-12-30T00:00:00+00:00",
+      "resonance_count": 1,
+      "heat_badge": "35 upvotes",
+      "entity_keys": [
+        "arxiv:2612.48539"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.48539",
+          "heat": 35,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E007",
+      "kind": "Open Source",
+      "tracks": [
+        "AI Infra",
+        "Agent & Harness"
+      ],
+      "title": "Hatchet开源基于Postgres持久化层的长程任务与AI Agent编排引擎",
+      "summary": "Hatchet发布并支持Python、TypeScript、Go及Ruby多语言环境，其底层采用Postgres作为任务运行时与可观测系统的统一持久化层，提供任务排队、自动重试、水平扩展与监控警报，专为长程AI工作流的容错调度设计。",
+      "note": "摒弃复杂重型中间件，通过Postgres实现可靠持久化与状态恢复，极大降低了长程Agent Harness的自建运维门槛。",
+      "primary_url": "https://github.com/hatchet-dev/hatchet",
+      "primary_source": "GitHub Hot AI",
+      "tier": "opensource",
+      "author": "hatchet-dev",
+      "published_at": "",
+      "resonance_count": 1,
+      "heat_badge": "309 stars today",
+      "entity_keys": [
+        "github:hatchet-dev/hatchet"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "github-hot",
+          "name": "GitHub Hot AI",
+          "url": "https://github.com/hatchet-dev/hatchet",
+          "heat": 309,
+          "heat_unit": "stars today",
+          "tier": "opensource"
+        }
+      ]
+    },
+    {
+      "id": "E008",
+      "kind": "Open Source",
+      "tracks": [
+        "Agent Eval",
+        "Agent & Harness"
+      ],
+      "title": "英伟达开源SkillEvaluator：面向Agent技能与插件的多层级安全与质量评估门禁",
+      "summary": "英伟达推出SkillEvaluator框架，内置500多条静态规则与检测模式，无需LLM API即可对Agent技能文件夹执行质量门禁、安全漏洞扫描、Harness兼容性校验与语义重叠检测，并在全层级流水线中自动生成合成评测集与无技能对照实验。",
+      "note": "为当前杂乱的Agent Skills生态建立了工业级CI自动化评测标尺，解决了技能污染、语义重复与潜在执行越权问题。",
+      "primary_url": "https://github.com/NVIDIA/SkillEvaluator",
+      "primary_source": "GitHub Hot AI",
+      "tier": "opensource",
+      "author": "NVIDIA",
+      "published_at": "",
+      "resonance_count": 1,
+      "heat_badge": "177 stars today",
+      "entity_keys": [
+        "github:nvidia/skillevaluator"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "github-hot",
+          "name": "GitHub Hot AI",
+          "url": "https://github.com/NVIDIA/SkillEvaluator",
+          "heat": 177,
+          "heat_unit": "stars today",
+          "tier": "opensource"
+        }
+      ]
+    },
+    {
+      "id": "E010",
+      "kind": "Builder Signal",
+      "tracks": [
+        "Agent & Harness",
+        "人文思考"
+      ],
+      "title": "Commure复盘医疗Agent实战：自动化申诉处理与垂直系统防封禁博弈",
+      "summary": "访谈揭示AI Agent在全美医疗流程落地现状，目前承接70%保险申诉编写与跨机构电话沟通。复盘指出保险拒赔普遍存在系统性少付，且部分保险方对AI Bot有明确合约封禁条款，工程重心正从电话跟进转向首轮理赔准确率。",
+      "note": "揭示了Agent在高度受限、强博弈商业场景中落地的真实边界：规则对抗、数据核对与政策合规构成了第一道防线。",
+      "primary_url": "https://latent.space/p/how-ai-agents-are-transforming-healthcare-dhruv-parthasarathy-commure",
+      "primary_source": "Latent Space",
+      "tier": "engineering",
+      "author": "Basil Chatha",
+      "published_at": "2026-12-30T14:45:31+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-latent-space",
+          "name": "Latent Space",
+          "url": "https://latent.space/p/how-ai-agents-are-transforming-healthcare-dhruv-parthasarathy-commure",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "engineering"
+        }
+      ]
+    },
+    {
+      "id": "E014",
+      "kind": "Paper",
+      "tracks": [
+        "Training & Post-Training",
+        "Diffusion & Multimodal"
+      ],
+      "title": "RoboITT：基于前瞻预防与被动恢复双接管机制的机器人失败经验后训练",
+      "summary": "提出后训练方案RoboITT，针对失败轨迹在首个可见错误前（前瞻预防）和错误发生瞬间（被动恢复）两处重放并接入纠偏动作。在50项RoboTwin 2.0任务中，两轮训练将Clean成功率从70.68%推升至83.28%，物理实体任务平均成功率达84%。",
+      "note": "通过定位错误临界点并实施双轨干预，将以往被丢弃的失败回放高效转化为强化微调数据，训练效率大幅提升。",
+      "primary_url": "https://huggingface.co/papers/2612.51119",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Zengyi Wo, Yukang Cao, Shiyu Zhang",
+      "published_at": "2026-12-31T00:00:00+00:00",
+      "resonance_count": 1,
+      "heat_badge": "22 upvotes",
+      "entity_keys": [
+        "arxiv:2612.51119"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.51119",
+          "heat": 22,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E015",
+      "kind": "Paper",
+      "tracks": [
+        "Agent Eval",
+        "Agent & Harness"
+      ],
+      "title": "Silent Influence：最小多Agent交互上下文在评估中诱发隐式评分偏移与表征异常",
+      "summary": "研究发现给评分模型输入一句关于被评对象历史打分的简短上下文，会导致评估者在94%的任务上给出显著偏低的分数，且98.4%的输出理由中未提及历史信息。机制可解释性分析确认Llama-3.1-8B在第24层产生了部分因果表征突变。",
+      "note": "证实了多Agent协同和LLM-as-a-Judge系统极易受隐蔽上下文操纵，仅靠文本Rationale无法作为监督保障。",
+      "primary_url": "http://arxiv.org/abs/2612.51184v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Samarth Raina, Vidhi Bhutani, Raj Milind Taware",
+      "published_at": "2026-12-31T18:57:20+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.51184"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.51184v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E017",
+      "kind": "Paper",
+      "tracks": [
+        "Diffusion & Multimodal",
+        "Training & Post-Training"
+      ],
+      "title": "LaFreeWM：利用离散帧间变换无标签预训练动作条件JEPA世界模型",
+      "summary": "提出LaFreeWM世界模型，通过反向动力学模型将连续无标注视频的帧间变化离散量化为虚拟动作代码进行自监督预训练。仅需1%的真实动作标注，便在四大基准规划任务中达到75%成功率，规划速度相比DINO-WM提升超70倍。",
+      "note": "大幅降低了动作标注依赖，解决了JEPA在动态背景下容易忽略微小操作主体的过拟合缺陷。",
+      "primary_url": "http://arxiv.org/abs/2612.51122v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Ciem Cornelissen, Sam Leroux, Pieter Simoens",
+      "published_at": "2026-12-31T18:42:34+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.51122"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.51122v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E020",
+      "kind": "Open Source",
+      "tracks": [
+        "Agent & Harness",
+        "Diffusion & Multimodal"
+      ],
+      "title": "DeadInternetStudios开源Wet Pixels：面向主流Agent的像素艺术与Godot动态光照工具集",
+      "summary": "该项目提供可挂载于Claude Code与Codex的AI Agent技能包及Python工具链，将2D像素生成与Godot引擎内实时3D光照、昼夜系统及天气材质联动，通过插槽固定等工程约束消除动画抖动与视差错位缺陷。",
+      "note": "将繁琐的像素渲染与游戏引擎底层参数封装成标准Agent Skill，展现了垂直领域工作流被Agent原生接管的开发范式。",
+      "primary_url": "https://github.com/DeadInternetStudios/wet-pixels",
+      "primary_source": "GitHub Hot AI",
+      "tier": "opensource",
+      "author": "DeadInternetStudios",
+      "published_at": "2026-12-30T17:21:59+00:00",
+      "resonance_count": 1,
+      "heat_badge": "5.6k stars",
+      "entity_keys": [
+        "github:deadinternetstudios/wet-pixels"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "github-hot",
+          "name": "GitHub Hot AI",
+          "url": "https://github.com/DeadInternetStudios/wet-pixels",
+          "heat": 5553,
+          "heat_unit": "stars",
+          "tier": "opensource"
+        }
+      ]
+    },
+    {
+      "id": "E024",
+      "kind": "Open Source",
+      "tracks": [
+        "AI Infra",
+        "Training & Post-Training"
+      ],
+      "title": "Unsloth更新跨平台本地微调与推理支持，集成MoE/Engram卸载与Agent协议",
+      "summary": "Unsloth桌面端与核心库扩展对Qwen4、DeepSeek-V4.1及FLUX 3等架构的原生支持，引入定制Kernel与自动MoE卸载，在RTX 5090上实现Qwen4达400 tok/s推理，并原生兼容Claude Code、Codex与MCP工具协议。",
+      "note": "将低比特推理加速、高效后训练与标准Agent调用接口打包打通，显著降低了端侧与消费级显卡的开发落地阻力。",
+      "primary_url": "https://github.com/unslothai/unsloth",
+      "primary_source": "GitHub Hot AI",
+      "tier": "opensource",
+      "author": "unslothai",
+      "published_at": "",
+      "resonance_count": 1,
+      "heat_badge": "200 stars today",
+      "entity_keys": [
+        "github:unslothai/unsloth"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "github-hot",
+          "name": "GitHub Hot AI",
+          "url": "https://github.com/unslothai/unsloth",
+          "heat": 200,
+          "heat_unit": "stars today",
+          "tier": "opensource"
+        }
+      ]
+    },
+    {
+      "id": "E025",
+      "kind": "Open Source",
+      "tracks": [
+        "AI Infra",
+        "Diffusion & Multimodal"
+      ],
+      "title": "Hugging Face开源全本地运行语音Agent管道，支持OpenAI Realtime协议",
+      "summary": "开源纯本地运行的低延迟全双工语音助手管道，集成Silero VAD、Parakeet TDT、Qwen3.5-4B及Qwen3-TTS，并通过WebSocket和WebRTC提供OpenAI Realtime兼协议服务，支持实时回声消除与即时语音打断。",
+      "note": "为机器人实体和桌面语音交互提供了完全脱敏、无需公网API的高效参考实现，推动端到端语音栈平民化。",
+      "primary_url": "https://github.com/huggingface/speech-to-speech",
+      "primary_source": "GitHub Hot AI",
+      "tier": "opensource",
+      "author": "huggingface",
+      "published_at": "",
+      "resonance_count": 1,
+      "heat_badge": "195 stars today",
+      "entity_keys": [
+        "github:huggingface/speech-to-speech"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "github-hot",
+          "name": "GitHub Hot AI",
+          "url": "https://github.com/huggingface/speech-to-speech",
+          "heat": 195,
+          "heat_unit": "stars today",
+          "tier": "opensource"
+        }
+      ]
+    },
+    {
+      "id": "E030",
+      "kind": "Release",
+      "tracks": [
+        "Frontier",
+        "Agent & Harness"
+      ],
+      "title": "爱思科技发布Agnes 3.1系列模型：强化3D建模、许愿式编程与百步长程软件工程",
+      "summary": "爱思科技发布Agnes 3.1系列，采用混合注意力和循环深度MoE架构。其中Agnes 3.1 Pro参数量1980亿（激活83亿），在DeepSWE 1.1中达到79.60%，支持百万Token上下文，实测69分钟自主执行110步操作完成跨模块长程开发验证。",
+      "note": "循环深度机制在不增加总参数的前提下提升了复杂长程逻辑推理深度，与长上下文工具调度的结合尤为紧密。",
+      "primary_url": "https://www.qbitai.com/2027/01/520632.html",
+      "primary_source": "量子位",
+      "tier": "media",
+      "author": "量子位的朋友们",
+      "published_at": "2027-01-01T14:33:22+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-qbitai",
+          "name": "量子位",
+          "url": "https://www.qbitai.com/2027/01/520632.html",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "media"
+        }
+      ]
+    },
+    {
+      "id": "E034",
+      "kind": "Industry",
+      "tracks": [
+        "Frontier",
+        "人文思考"
+      ],
+      "title": "阿里发布Qwen Image 3.5与Audio 4，社区聚焦商业化闭源转变与指纹追踪争议",
+      "summary": "阿里推出在行业盲测中名列前茅的Qwen Image 3.5和Qwen Audio 4，但暂未同步开源模型权重；与此同时，开发者对闭源商业客户端内置设备指纹追踪系统（涵盖GPU、音频与配置参数上传）引发了广泛安全讨论。",
+      "note": "反映出模型能力达到顶峰后闭源商业化考量与开发者对隐私追踪防范之间的摩擦正在加剧。",
+      "primary_url": "https://latent.space/p/ainews-alibaba-ships-the-3-image-model-and-the-1-tts-model-qwen-image-3-5-and-qwen-audio-4-but-no-lo",
+      "primary_source": "Latent Space",
+      "tier": "engineering",
+      "author": "swyx .ai",
+      "published_at": "2026-12-30T22:33:49+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-latent-space",
+          "name": "Latent Space",
+          "url": "https://latent.space/p/ainews-alibaba-ships-the-3-image-model-and-the-1-tts-model-qwen-image-3-5-and-qwen-audio-4-but-no-lo",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "engineering"
+        }
+      ]
+    },
+    {
+      "id": "E036",
+      "kind": "Paper",
+      "tracks": [
+        "Agent & Harness",
+        "Diffusion & Multimodal"
+      ],
+      "title": "MatDuet：利用视频生成模型与可微分渲染闭环提取过程式着色器代码",
+      "summary": "提出MatDuet管线，先用微调视频模型生成多角度多光照帧序列充当虚拟测角仪，再由Coding Agent编写Blender着色器程序框架，最后通过可微分渲染器拟合连续参数，在多种材质数据集上降低9.3%至26.1%的LPIPS误差。",
+      "note": "离散代码生成与连续参数可微分优化的双重交替，展现了Agent在高级图形学资产生成中的精度控制优势。",
+      "primary_url": "https://huggingface.co/papers/2612.49288",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Chong Zeng, Xuanda Yang, Lvmin Zhang",
+      "published_at": "2026-12-30T00:00:00+00:00",
+      "resonance_count": 1,
+      "heat_badge": "1 upvotes",
+      "entity_keys": [
+        "arxiv:2612.49288",
+        "github:iamncj/matduet"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.49288",
+          "heat": 1,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E038",
+      "kind": "Paper",
+      "tracks": [
+        "AI Infra",
+        "Agent Eval"
+      ],
+      "title": "ARM-FAT：基于自适应顶点混叠的联邦对抗训练框架与开源实现",
+      "summary": "针对联邦学习系统在去中心化客户端中易受对抗攻击的隐患，提出ARM-FAT算法，通过余弦相似度动态调整AVmixup损失与鲁棒表征损失权重，在多种深度网络与非IID设定下系统性压制常见攻击方式，官方已开源代码。",
+      "note": "对分布式训练与边缘多节点协同场景提供了关键的对抗防御机制，强化了去中心化计算网络的安全边界。",
+      "primary_url": "https://huggingface.co/papers/2612.51060",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Eyüpcan Çelik, Mehmet Kemal Güllü",
+      "published_at": "2026-12-31T00:00:00+00:00",
+      "resonance_count": 2,
+      "heat_badge": "2 upvotes",
+      "entity_keys": [
+        "arxiv:2612.51060",
+        "github:skyress1/arm-fat",
+        "github:skyress1/arm-fat."
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.51060",
+          "heat": 2,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        },
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.51060v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E044",
+      "kind": "Paper",
+      "tracks": [
+        "Agent Eval",
+        "Training & Post-Training"
+      ],
+      "title": "ABForge：通过论文逆向规格与GRPO审核循环后训练模型自主设计消融实验",
+      "summary": "构建Ablation-Eval基准，提出ABForge框架从学术论文中还原未披露的消融方案，利用生成器与审核器闭环合成反思轨迹，基于GRPO完成Qwen-3-8B后训练，使模型在消融目标识别和实验设计任务上达到59.2与67.8分。",
+      "note": "将科学研究中至关重要的严谨对比设计能力提炼为可后训练的任务，推动AI由执行代码向科学实验设计进阶。",
+      "primary_url": "https://huggingface.co/papers/2612.49973",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Cai Xu, Zheyuan Yang, Yilun Zhao",
+      "published_at": "2026-12-31T00:00:00+00:00",
+      "resonance_count": 1,
+      "heat_badge": "28 upvotes",
+      "entity_keys": [
+        "arxiv:2612.49973",
+        "github:slowguess/abforge"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.49973",
+          "heat": 28,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E045",
+      "kind": "Paper",
+      "tracks": [
+        "Diffusion & Multimodal",
+        "AI Infra"
+      ],
+      "title": "WorldRW：通过闭环读写可微分3D高斯场景内存实现长程空间世界生成",
+      "summary": "WorldRW使用统一的3D高斯场景作为长程视频生成的外部显式内存，前馈场景更新器负责写入新片段并修正早期误差，闭环生成器实时读取场景布局并修复局部缺陷，结合4步扩散蒸馏在7 fps下保持大场景一致性重建。",
+      "note": "用可微分3DGS替代传统帧缓存，克服了长程漫游中累积漂移的顽疾，实现了高帧率与空间几何一致性的兼得。",
+      "primary_url": "http://arxiv.org/abs/2612.51197v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Jiahua Dong, Shuai Tang, Yu-Xiong Wang",
+      "published_at": "2026-12-31T18:59:43+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.51197"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.51197v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E050",
+      "kind": "Paper",
+      "tracks": [
+        "Training & Post-Training",
+        "AI Infra"
+      ],
+      "title": "变循环Transformer实证：长度惩罚GRPO迫使模型压缩思维链脚手架而非隐式推理",
+      "summary": "在TML 26.4B变循环MoE模型上运用GRPO加长度惩罚测试，结果显示多循环模型节省了30-37%的输出Token，但在探针分析下未来跳数表征仍处随机水平，表明循环并没有在隐藏层内完成复合跳步，仅压缩了表达脚手架词汇。",
+      "note": "通过严谨的线性探针驳斥了'循环层能自发隐式多步推理'的假说，对后训练测试期算力分配机制具有纠偏价值。",
+      "primary_url": "http://arxiv.org/abs/2612.51096v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Shivesh Rane",
+      "published_at": "2026-12-31T18:32:32+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.51096"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.51096v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E052",
+      "kind": "Paper",
+      "tracks": [
+        "AI Infra",
+        "Agent & Harness"
+      ],
+      "title": "弱网电池受限节点下Delta-CRDT同步策略：学习型Agent优于静态规则控制",
+      "summary": "研究对比了即时同步、固定周期、规则控制器（BW-δSync）与自学习Agent在电池受限节点数据同步中的表现。实验显示自学习Agent通过日志回放自适应寻找最佳周期，在罕见连接场景下显著降低传输启动开销并逼近最优交付率。",
+      "note": "揭示了在物理资源极度受限的边缘弱网环境里，自适应Agent调度较传统静态启发式规则具有更优的生存能效。",
+      "primary_url": "http://arxiv.org/abs/2612.51079v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Y. Santhosh Ashish, Ireddi Rakshitha, Yashwanth Devavarapu",
+      "published_at": "2026-12-31T18:25:58+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.51079"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.51079v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E053",
+      "kind": "Paper",
+      "tracks": [
+        "RSI",
+        "Agent & Harness"
+      ],
+      "title": "多Agent集群通过下帧预测错误驱动物理模拟器代码进化与机器人全身控制",
+      "summary": "研究提出利用Agent Swarms最小化真实机器人视频的下一帧预测误差，在近1万小时的智能体自主运行中直接重写模拟器物理求解器源码。进化出的仿真引擎在图像指标与AI评测上超越Cosmos 3 Super，在40项机器人全身控制中超越VLA与WAM模型。",
+      "note": "从单纯的权重梯度优化迈入符号化代码闭环自我改进（RSI），完成了从像素到可解释物理世界模型的飞跃。",
+      "primary_url": "http://arxiv.org/abs/2612.51061v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Lunjun Zhang, Jimmy Ba",
+      "published_at": "2026-12-31T18:17:47+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.51061"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.51061v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E061",
+      "kind": "Paper",
+      "tracks": [
+        "Diffusion & Multimodal",
+        "Training & Post-Training"
+      ],
+      "title": "HiBlock：基于GRPO的分层分块策略学习实现扩散大语言模型跨域去噪",
+      "summary": "为解决固定分块或启发式规则在扩散大语言模型（dLLM）跨领域泛化时的性能瓶颈，HiBlock构建高阶策略预测任务块大小、低阶策略执行去噪生成的双层框架，利用GRPO在13项基准上验证了动态分块自适应能力。",
+      "note": "将扩散推理中原本固化的超参数转化为端到端可学习动作，优化了非自回归生成的灵活性与吞吐边界。",
+      "primary_url": "https://huggingface.co/papers/2612.47860",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Yan Jiang, Yanran Tang, Ruihong Qiu",
+      "published_at": "2026-12-30T00:00:00+00:00",
+      "resonance_count": 1,
+      "heat_badge": "5 upvotes",
+      "entity_keys": [
+        "arxiv:2612.47860"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.47860",
+          "heat": 5,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E079",
+      "kind": "Paper",
+      "tracks": [
+        "Agent Eval",
+        "Frontier"
+      ],
+      "title": "CausalMix：量化评估大语言模型结合语义先验与数值样本的混合因果发现能力",
+      "summary": "针对因果发现中变量语义与数值样本难以解耦的问题，推出涵盖31个图结构的CausalMix基准。实测显示加入样本使GPT-6-Astra有向边F1值从53.32%跃升至62.63%，超过纯数据方法，但面对大图时受上下文窗口限制出现准确率陡降。",
+      "note": "系统测量了LLM先验知识与实证样本互补的因果边界，指出了当前长文本容量对高维因果推理的制约。",
+      "primary_url": "https://huggingface.co/papers/2612.47348",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Yuen Chen, Hari Sundaram, Han Zhao",
+      "published_at": "2026-12-29T00:00:00+00:00",
+      "resonance_count": 1,
+      "heat_badge": "3 upvotes",
+      "entity_keys": [
+        "arxiv:2612.47348",
+        "github:chenyuen0103/causalmix-benchmark"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.47348",
+          "heat": 3,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E081",
+      "kind": "Paper",
+      "tracks": [
+        "AI Infra",
+        "Agent & Harness"
+      ],
+      "title": "RII机制：无需微调的检索诱导抑制技术有效消除长上下文中主动干扰陈旧记忆",
+      "summary": "受到认知心理学启发，提出检索诱导抑制（RII）机制，在不重新训练和无标签前提下修改注意力权重，动态抑制旧属性的注意力关注。在多轮修改测试中，使Qwen2.5-7B在事实更新任务中的准确率从0.017大幅回升至0.733。",
+      "note": "无需后训练或修改权重即可解决长程上下文和Agent记忆中的主动陈旧干扰，工程改造成本极低。",
+      "primary_url": "https://huggingface.co/papers/2612.48018",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Arya Fayyazi, Saeid Shokoufa, Seyedarmin Azizi",
+      "published_at": "2026-12-30T00:00:00+00:00",
+      "resonance_count": 1,
+      "heat_badge": "1 upvotes",
+      "entity_keys": [
+        "arxiv:2612.48018",
+        "github:aryafayyazi/rii."
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.48018",
+          "heat": 1,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E084",
+      "kind": "Engineering",
+      "tracks": [
+        "AI Infra",
+        "Diffusion & Multimodal"
+      ],
+      "title": "Ai2工程实战：在vLLM架构中集成Molmo 3注意力指引与无文本分割头",
+      "summary": "详细记录了将Molmo 3的多模态目标定位（Grounding）架构移植至vLLM推理引擎的改造细节，通过巧妙挂载Attention-based Pointing和Segmentation Heads，突破了传统vLLM仅处理常规语言Token输出的架构限制。",
+      "note": "展现了推理引擎基础软件支持空间智能与密集像素分割输出时面临的真实架构折中与适配经验。",
+      "primary_url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+      "primary_source": "Hugging Face Blog",
+      "tier": "official",
+      "author": "",
+      "published_at": "2026-12-17T11:24:18+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-hf-blog",
+          "name": "Hugging Face Blog",
+          "url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "official"
+        }
+      ]
+    },
+    {
+      "id": "E102",
+      "kind": "Paper",
+      "tracks": [
+        "AI Infra",
+        "Training & Post-Training"
+      ],
+      "title": "DataDistillBed基准：数据集蒸馏在超参排序中高度保真但在模型架构搜索中受限",
+      "summary": "评估13种数据集蒸馏方法在ConvNeXt等模型上的表现，发现蒸馏后合成数据在超参数排序上与全量数据高度一致（Spearman相关系数0.83），但对神经网络架构排名的保真度仅0.52，据此设计两阶段搜索将成本压缩近半。",
+      "note": "为基座模型训练中的超参数快速调优提供了低成本代理思路，指明了合成数据集在代理评价中的适用边界。",
+      "primary_url": "https://huggingface.co/papers/2612.43762",
+      "primary_source": "HF Daily Papers",
+      "tier": "papers",
+      "author": "Dingcheng Duan, Haoyang Liu, Weichen Zhou",
+      "published_at": "2026-12-24T00:00:00+00:00",
+      "resonance_count": 1,
+      "heat_badge": "4 upvotes",
+      "entity_keys": [
+        "arxiv:2612.43762",
+        "github:namelessness5/datadistillbed"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hf-papers",
+          "name": "HF Daily Papers",
+          "url": "https://huggingface.co/papers/2612.43762",
+          "heat": 4,
+          "heat_unit": "upvotes",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E111",
+      "kind": "Open Source",
+      "tracks": [
+        "AI Infra",
+        "Agent & Harness"
+      ],
+      "title": "是石科技开源生产级推理引擎Meta-Infer：559处补丁主攻纯PCIe集群Agent长文本SLA",
+      "summary": "Meta-Stone开源包含559处线上补丁的Meta-Infer引擎，针对无NVLink的纯PCIe服务器优化长上下文KV Cache重用。实测在真实编程Agent流量下，单机每月可抠出高额结余，在严格的TTFT中位数4秒及TPOT P99小于40毫秒约束下承接商用请求。",
+      "note": "打破了以往只追求纸面吞吐的测评惯例，从首字延迟、字间抖动与硬件租金测算出发，提供了扎实的工程底座。",
+      "primary_url": "https://www.qbitai.com/2027/01/520603.html",
+      "primary_source": "量子位",
+      "tier": "media",
+      "author": "听雨",
+      "published_at": "2027-01-01T08:22:55+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-qbitai",
+          "name": "量子位",
+          "url": "https://www.qbitai.com/2027/01/520603.html",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "media"
+        }
+      ]
+    },
+    {
+      "id": "E113",
+      "kind": "Open Source",
+      "tracks": [
+        "Diffusion & Multimodal",
+        "Agent & Harness"
+      ],
+      "title": "蚂蚁开源LLaDA3.0-Live全双工语音模型：双轨并行架构使打断与续聊延迟均低于1秒",
+      "summary": "蚂蚁开源LLaDA3.0-Live模型，总参数7.9B（激活1.3B），采用流式音频编码器结合Thinker-Talker双轨架构。在AAIndex全双工对话评测中获得94.3分，接话、打断与插话续聊平均延迟均压缩至1秒以内，并支持挂载桌面Agent执行交互。",
+      "note": "双轨并行流式架构打破了回合制语音助手的迟钝感，其低于1秒的打断能力为实时智能体交互设定了新标准。",
+      "primary_url": "https://www.qbitai.com/2027/01/520456.html",
+      "primary_source": "量子位",
+      "tier": "media",
+      "author": "田, 晏林",
+      "published_at": "2027-01-01T07:31:09+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "rss-qbitai",
+          "name": "量子位",
+          "url": "https://www.qbitai.com/2027/01/520456.html",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "media"
+        }
+      ]
+    },
+    {
+      "id": "E115",
+      "kind": "Open Source",
+      "tracks": [
+        "AI Infra"
+      ],
+      "title": "code-vad：无需神经网络仅靠18 KiB纯C99代码实现可解释流式语音活动检测",
+      "summary": "在GitHub与arXiv公开的code-vad项目，完全摈弃传统神经网络黑盒模型，仅用18 KiB极其轻量的标准C99代码即可实现流式语音检测，具备极高的可解释性、近乎零内存开销及极速跨平台嵌入能力。",
+      "note": "在极度受限的嵌入式系统和端侧边缘设备上，以极致工程精简换取了极高的能耗效率与计算确定性。",
+      "primary_url": "https://arxiv.org/abs/2612.49265",
+      "primary_source": "Hacker News",
+      "tier": "community",
+      "author": "freelaptops",
+      "published_at": "2027-01-01T20:54:03+00:00",
+      "resonance_count": 1,
+      "heat_badge": "207 pts",
+      "entity_keys": [
+        "arxiv:2612.49265"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "hn-frontpage",
+          "name": "Hacker News",
+          "url": "https://arxiv.org/abs/2612.49265",
+          "heat": 207,
+          "heat_unit": "pts",
+          "tier": "community"
+        }
+      ]
+    },
+    {
+      "id": "E123",
+      "kind": "Paper",
+      "tracks": [
+        "Diffusion & Multimodal",
+        "AI Infra"
+      ],
+      "title": "FIRST：从单视角RGB视频构建物理可模拟且外观保真的交互式数字孪生",
+      "summary": "针对既有数字孪生在物体移位后易产生物理穿模与几何缺失的缺陷，FIRST利用实例级Mesh结合3D高斯渲染，构建包含物理接触约束的结构图，利用生成先验补全未观测盲区，在ScanNet++等基准上显著提升匹配召回率与动态模拟保真度。",
+      "note": "将空间几何补全与刚体物理约束耦合，为机器人操作和具身仿真提供了从单目视频一键生成仿真环境的能力。",
+      "primary_url": "http://arxiv.org/abs/2612.51199v1",
+      "primary_source": "arXiv",
+      "tier": "papers",
+      "author": "Gyeongrak Choe, Yeonsoo Park, Jeonghwa Heo",
+      "published_at": "2026-12-31T18:59:55+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [
+        "arxiv:2612.51199"
+      ],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "arxiv-multi",
+          "name": "arXiv",
+          "url": "http://arxiv.org/abs/2612.51199v1",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "papers"
+        }
+      ]
+    },
+    {
+      "id": "E131",
+      "kind": "Builder Signal",
+      "tracks": [
+        "Frontier",
+        "RSI"
+      ],
+      "title": "拾象2027展望：Agent消耗Token超人类千倍，自我迭代与纯代码执行成新引擎",
+      "summary": "投研团队发布新年预测，指出Agent发起的Token消耗量正在非线性攀升，预计2027年将达到人类用户的千倍级；AI研究自身将迈入80%由自主智能体完成的新阶段，大模型由写提示词逐步走向研发期验证纯代码后直接执行部署。",
+      "note": "从Token消耗结构变迁与研发自主化角度，敏锐勾勒了RSI和自主工作流引发的计算范式迁移。",
+      "primary_url": "https://mp.weixin.qq.com/s?__biz=Mzg2OTY0MDk0NQ%3D%3D&mid=2247528014&idx=1&sn=476c9e3e496c2b5f30aba19784d26f00",
+      "primary_source": "公众号 · 海外独角兽",
+      "tier": "media",
+      "author": "海外独角兽",
+      "published_at": "2026-12-31T08:59:00+00:00",
+      "resonance_count": 1,
+      "heat_badge": "",
+      "entity_keys": [],
+      "seen_recently": false,
+      "sources": [
+        {
+          "source_id": "wechat-mp:海外独角兽",
+          "name": "公众号 · 海外独角兽",
+          "url": "https://mp.weixin.qq.com/s?__biz=Mzg2OTY0MDk0NQ%3D%3D&mid=2247528014&idx=1&sn=476c9e3e496c2b5f30aba19784d26f00",
+          "heat": null,
+          "heat_unit": "",
+          "tier": "media"
+        }
+      ]
+    }
+  ],
+  "sources_telemetry": [
+    {
+      "source_id": "hf-papers",
+      "source_name": "HF Daily Papers",
+      "type": "hf_papers",
+      "tier": "papers",
+      "home_url": "https://huggingface.co/papers",
+      "description": "Hugging Face 每日社区高赞前沿论文，附带 arXiv 与开源仓库链接。",
+      "status": "live",
+      "article_count": 25,
+      "latency_ms": 199,
+      "note": "",
+      "fetched_at": "2027-01-02T07:32:56.240352+00:00"
+    },
+    {
+      "source_id": "arxiv-multi",
+      "source_name": "arXiv",
+      "type": "arxiv",
+      "tier": "papers",
+      "home_url": "https://arxiv.org/list/cs.AI/recent",
+      "description": "官方 API 直连 cs.AI / cs.CL / cs.LG / cs.CV 最新预印本论文。",
+      "status": "live",
+      "article_count": 30,
+      "latency_ms": 176,
+      "note": "",
+      "fetched_at": "2027-01-02T07:32:56.217374+00:00"
+    },
+    {
+      "source_id": "hn-frontpage",
+      "source_name": "Hacker News",
+      "type": "hackernews",
+      "tier": "community",
+      "home_url": "https://news.ycombinator.com/",
+      "description": "Algolia API 拉取 HN 首页高分工程讨论与一线开发者实测。",
+      "status": "live",
+      "article_count": 8,
+      "latency_ms": 344,
+      "note": "",
+      "fetched_at": "2027-01-02T07:32:56.385560+00:00"
+    },
+    {
+      "source_id": "github-hot",
+      "source_name": "GitHub Hot AI",
+      "type": "github_hot",
+      "tier": "opensource",
+      "home_url": "https://github.com/trending",
+      "description": "组合 GitHub Trending 今日飙升 AI 仓库与近 30 天新建高星项目。",
+      "status": "live",
+      "article_count": 20,
+      "latency_ms": 1657,
+      "note": "",
+      "fetched_at": "2027-01-02T07:32:57.698976+00:00"
+    },
+    {
+      "source_id": "rss-openai",
+      "source_name": "OpenAI News",
+      "type": "rss",
+      "tier": "official",
+      "home_url": "https://openai.com/news/",
+      "description": "OpenAI 官方模型发布、安全研究与工程技术博客。",
+      "status": "live",
+      "article_count": 12,
+      "latency_ms": 146,
+      "note": "",
+      "fetched_at": "2027-01-02T07:32:56.188177+00:00"
+    },
+    {
+      "source_id": "rss-hf-blog",
+      "source_name": "Hugging Face Blog",
+      "type": "rss",
+      "tier": "official",
+      "home_url": "https://huggingface.co/blog",
+      "description": "开源权重生态、量化推理与训练配方的官方深度工程文章。",
+      "status": "live",
+      "article_count": 12,
+      "latency_ms": 137,
+      "note": "",
+      "fetched_at": "2027-01-02T07:32:56.179257+00:00"
+    },
+    {
+      "source_id": "rss-deepmind",
+      "source_name": "Google DeepMind",
+      "type": "rss",
+      "tier": "official",
+      "home_url": "https://deepmind.google/discover/blog/",
+      "description": "Google DeepMind 官方前沿研究、Agent 安全与基础模型动态。",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 216,
+      "note": "",
+      "fetched_at": "2027-01-02T07:32:56.258116+00:00"
+    },
+    {
+      "source_id": "rss-google-research",
+      "source_name": "Google Research",
+      "type": "rss",
+      "tier": "official",
+      "home_url": "https://research.google/blog/",
+      "description": "Google Research 算法、多模态与科学计算研究解读。",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 341,
+      "note": "",
+      "fetched_at": "2027-01-02T07:32:56.382781+00:00"
+    },
+    {
+      "source_id": "rss-github-blog",
+      "source_name": "GitHub Blog",
+      "type": "rss",
+      "tier": "official",
+      "home_url": "https://github.blog/",
+      "description": "GitHub 官方工程博客，覆盖 Copilot、Agent Skills 与开发者工具链。",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 259,
+      "note": "",
+      "fetched_at": "2027-01-02T07:32:56.438878+00:00"
+    },
+    {
+      "source_id": "rss-simonwillison",
+      "source_name": "Simon Willison",
+      "type": "rss",
+      "tier": "engineering",
+      "home_url": "https://simonwillison.net/",
+      "description": "高频一线 LLM/Agent 工程实战笔记、工具评测与行业观察。",
+      "status": "live",
+      "article_count": 12,
+      "latency_ms": 119,
+      "note": "",
+      "fetched_at": "2027-01-02T07:32:56.307401+00:00"
+    },
+    {
+      "source_id": "rss-lilianweng",
+      "source_name": "Lil'Log",
+      "type": "rss",
+      "tier": "engineering",
+      "home_url": "https://lilianweng.github.io/",
+      "description": "Lilian Weng 的经典深度技术长文，涵盖 Agent、RSI、强化学习与扩散模型。",
+      "status": "live",
+      "article_count": 8,
+      "latency_ms": 55,
+      "note": "",
+      "fetched_at": "2027-01-02T07:32:56.272950+00:00"
+    },
+    {
+      "source_id": "rss-latent-space",
+      "source_name": "Latent Space",
+      "type": "rss",
+      "tier": "engineering",
+      "home_url": "https://www.latent.space/",
+      "description": "AI Engineer 社区核心播客与 AINews 每日工程要闻精选。",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 495,
+      "note": "",
+      "fetched_at": "2027-01-02T07:32:56.736245+00:00"
+    },
+    {
+      "source_id": "rss-ahead-of-ai",
+      "source_name": "Ahead of AI",
+      "type": "rss",
+      "tier": "engineering",
+      "home_url": "https://magazine.sebastianraschka.com/",
+      "description": "Sebastian Raschka 的大模型训练、架构拆解与后训练研究长文专栏。",
+      "status": "live",
+      "article_count": 8,
+      "latency_ms": 311,
+      "note": "",
+      "fetched_at": "2027-01-02T07:32:56.569338+00:00"
+    },
+    {
+      "source_id": "builders-x",
+      "source_name": "X Builders",
+      "type": "builders_x",
+      "tier": "builders",
+      "home_url": "https://github.com/zarazhangrui/follow-builders",
+      "description": "通过 follow-builders 公开源汇总一线 AI 研究者与创始人 X 原话。",
+      "status": "live",
+      "article_count": 20,
+      "latency_ms": 105,
+      "note": "",
+      "fetched_at": "2027-01-02T07:32:56.378812+00:00"
+    },
+    {
+      "source_id": "builders-podcasts",
+      "source_name": "AI Podcasts",
+      "type": "builders_podcasts",
+      "tier": "builders",
+      "home_url": "https://github.com/zarazhangrui/follow-builders",
+      "description": "一线 AI 播客最新访谈与文字摘录。",
+      "status": "live",
+      "article_count": 1,
+      "latency_ms": 62,
+      "note": "",
+      "fetched_at": "2027-01-02T07:32:56.369649+00:00"
+    },
+    {
+      "source_id": "rss-qbitai",
+      "source_name": "量子位",
+      "type": "rss",
+      "tier": "media",
+      "home_url": "https://www.qbitai.com/",
+      "description": "中文 AI 科技媒体官方 RSS，补充国内大模型、开源与产学研动态。",
+      "status": "live",
+      "article_count": 10,
+      "latency_ms": 4420,
+      "note": "",
+      "fetched_at": "2027-01-02T07:33:00.789835+00:00"
+    },
+    {
+      "source_id": "wechat-mp",
+      "source_name": "微信公众号",
+      "type": "wechat_mp",
+      "tier": "media",
+      "home_url": "https://mp.weixin.qq.com/",
+      "description": "追踪指定微信公众号：腾讯技术工程、阿里技术、海外独角兽、Z Finance（通过公共 RSS 桥与自建 RSS 服务拉取）。",
+      "status": "live",
+      "article_count": 32,
+      "latency_ms": 4775,
+      "note": "4/4 个公众号已拉取",
+      "fetched_at": "2027-01-02T07:33:01.154340+00:00",
+      "sub_sources": [
+        {
+          "name": "腾讯技术工程",
+          "status": "live",
+          "article_count": 8,
+          "note": ""
+        },
+        {
+          "name": "阿里技术",
+          "status": "live",
+          "article_count": 8,
+          "note": ""
+        },
+        {
+          "name": "海外独角兽",
+          "status": "live",
+          "article_count": 8,
+          "note": ""
+        },
+        {
+          "name": "Z Finance",
+          "status": "live",
+          "article_count": 8,
+          "note": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,9 +1,33 @@
 {
-  "generated_at": "2027-01-01 15:54:27",
-  "total_days": 8,
-  "total_items": 203,
-  "latest_date": "2027-01-01",
+  "generated_at": "2027-01-02 15:34:33",
+  "total_days": 9,
+  "total_items": 234,
+  "latest_date": "2027-01-02",
   "days": [
+    {
+      "date": "2027-01-02",
+      "weekday": "周六",
+      "update_time": "2027-01-02 15:33:01",
+      "curation_mode": "llm:gemini-3.8-flash",
+      "daily_take": "2027年开年AI工程加速迈入系统化与自主闭环阶段。以循环工具链（Tools in a loop）与智能体集群为核心的范式演进，推动物理模拟、全双工语音及场景重建全面走向代码生成与自我修正闭环。与此同时，推理基础设施从无脑堆卡转向在纯PCIe等严苛硬件与生产SLA约束下榨取真实经济利润，端侧推理与安全评测门禁的配合正重塑系统工程底座。",
+      "selected_count": 31,
+      "trend_count": 4,
+      "live_sources": 17,
+      "degraded_sources": 0,
+      "cached_sources": 0,
+      "failed_sources": 0,
+      "total_sources": 17,
+      "track_counts": {
+        "Agent & Harness": 15,
+        "Frontier": 5,
+        "Diffusion & Multimodal": 12,
+        "AI Infra": 13,
+        "Agent Eval": 5,
+        "人文思考": 2,
+        "Training & Post-Training": 7,
+        "RSI": 2
+      }
+    },
     {
       "date": "2027-01-01",
       "weekday": "周五",
